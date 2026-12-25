@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pause, Play, RotateCcw, Sparkles, Timer } from "lucide-react";
+import { ArrowLeft, Pause, Play, RotateCcw, Sparkles, Timer } from "lucide-react";
 import { useToast } from "../context/ToastContext";
 import { getTodayKey } from "../utils/date";
 
@@ -54,7 +54,7 @@ function formatClock(totalSeconds) {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-function FocusTimer({ activeTasks = [], id = "focus-studio" }) {
+function FocusTimer({ activeTasks = [], onExit }) {
   const toast = useToast();
   const [modeKey, setModeKey] = useState("focus");
   const mode = useMemo(
@@ -68,6 +68,16 @@ function FocusTimer({ activeTasks = [], id = "focus-studio" }) {
   const [sessionsToday, setSessionsToday] = useState(readTodaySessions);
 
   const timerRef = useRef(null);
+
+  useEffect(() => {
+    const handleEsc = (event) => {
+      if (event.key === "Escape" && onExit) {
+        onExit();
+      }
+    };
+    document.addEventListener("keydown", handleEsc);
+    return () => document.removeEventListener("keydown", handleEsc);
+  }, [onExit]);
 
   useEffect(() => {
     if (!running) {
@@ -131,7 +141,7 @@ function FocusTimer({ activeTasks = [], id = "focus-studio" }) {
 
   const totalSeconds = mode.minutes * 60;
   const progress = (totalSeconds - secondsLeft) / totalSeconds;
-  const radius = 78;
+  const radius = 92;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - Math.min(1, Math.max(0, progress)));
 
@@ -140,113 +150,116 @@ function FocusTimer({ activeTasks = [], id = "focus-studio" }) {
   );
 
   return (
-    <section id={id} className="card focus-card">
-      <div className="panel-header" style={{ marginBottom: 12 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-          <span className="focus-title-icon">
-            <Timer size={16} />
-          </span>
-          <div>
-            <h2 className="panel-title">Focus Studio</h2>
-            <p className="focus-subtitle">Calm Pomodoro timer to stay in flow</p>
-          </div>
-        </div>
+    <div className="focus-fullscreen fade-in" role="dialog" aria-modal="true" aria-label="Focus Studio">
+      <div className="focus-topbar">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onExit}>
+          <ArrowLeft size={15} />
+          <span>Exit focus</span>
+        </button>
+
         <span className="focus-sessions-pill tabular">
           <Sparkles size={12} />
           {sessionsToday} {sessionsToday === 1 ? "session" : "sessions"} today
         </span>
       </div>
 
-      <div className="focus-modes" role="tablist" aria-label="Timer modes">
-        {MODES.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={modeKey === item.key}
-            className={`focus-mode-btn ${modeKey === item.key ? "active" : ""}`}
-            onClick={() => switchMode(item.key)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="focus-ring-wrap">
-        <svg className="focus-ring" viewBox="0 0 184 184" aria-hidden="true">
-          <circle
-            className="focus-ring-track"
-            cx="92"
-            cy="92"
-            r={radius}
-          />
-          <circle
-            className={`focus-ring-progress ${modeKey !== "focus" ? "break" : ""}`}
-            cx="92"
-            cy="92"
-            r={radius}
-            strokeDasharray={circumference}
-            strokeDashoffset={dashOffset}
-          />
-        </svg>
-        <div className="focus-ring-center">
-          <span className="focus-clock tabular">{formatClock(secondsLeft)}</span>
-          <span className="focus-clock-label">
-            {running
-              ? modeKey === "focus"
-                ? "Deep focus"
-                : "Recharging"
-              : secondsLeft === 0
-                ? "Completed"
-                : "Ready"}
+      <div className="card focus-card">
+        <div className="focus-header-centered">
+          <span className="focus-title-icon">
+            <Timer size={18} />
           </span>
+          <h1 className="focus-title">Focus Studio</h1>
+          <p className="focus-subtitle">Zero distractions. Just one calm session at a time.</p>
         </div>
-      </div>
 
-      {activeTasks.length > 0 && modeKey === "focus" && (
-        <div className="focus-task-picker">
-          <select
-            className="form-select"
-            aria-label="Choose a task to focus on"
-            value={selectedTaskId}
-            onChange={(event) => setSelectedTaskId(event.target.value)}
+        <div className="focus-modes" role="tablist" aria-label="Timer modes">
+          {MODES.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={modeKey === item.key}
+              className={`focus-mode-btn ${modeKey === item.key ? "active" : ""}`}
+              onClick={() => switchMode(item.key)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="focus-ring-wrap">
+          <svg className="focus-ring" viewBox="0 0 216 216" aria-hidden="true">
+            <circle className="focus-ring-track" cx="108" cy="108" r={radius} />
+            <circle
+              className={`focus-ring-progress ${modeKey !== "focus" ? "break" : ""}`}
+              cx="108"
+              cy="108"
+              r={radius}
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+            />
+          </svg>
+          <div className="focus-ring-center">
+            <span className="focus-clock tabular">{formatClock(secondsLeft)}</span>
+            <span className="focus-clock-label">
+              {running
+                ? modeKey === "focus"
+                  ? "Deep focus"
+                  : "Recharging"
+                : secondsLeft === 0
+                  ? "Completed"
+                  : "Ready"}
+            </span>
+          </div>
+        </div>
+
+        {activeTasks.length > 0 && modeKey === "focus" && (
+          <div className="focus-task-picker">
+            <select
+              className="form-select"
+              aria-label="Choose a task to focus on"
+              value={selectedTaskId}
+              onChange={(event) => setSelectedTaskId(event.target.value)}
+            >
+              <option value="">Choose a task to focus on (optional)</option>
+              {activeTasks.slice(0, 12).map((task) => (
+                <option key={task.id} value={task.id}>
+                  {task.title}
+                </option>
+              ))}
+            </select>
+            {selectedTask && (
+              <div className="focus-active-label">
+                Currently focusing on <strong>{selectedTask.title}</strong>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="focus-controls">
+          <button
+            type="button"
+            className="btn btn-primary focus-main-btn"
+            onClick={toggleRun}
           >
-            <option value="">Choose a task to focus on (optional)</option>
-            {activeTasks.slice(0, 12).map((task) => (
-              <option key={task.id} value={task.id}>
-                {task.title}
-              </option>
-            ))}
-          </select>
-          {selectedTask && (
-            <div className="focus-active-label">
-              Currently focusing on <strong>{selectedTask.title}</strong>
-            </div>
-          )}
+            {running ? <Pause size={17} /> : <Play size={17} />}
+            <span>
+              {running ? "Pause" : secondsLeft === 0 ? "Restart" : "Start session"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={resetTimer}
+            aria-label="Reset timer"
+          >
+            <RotateCcw size={15} />
+            <span>Reset</span>
+          </button>
         </div>
-      )}
-
-      <div className="focus-controls">
-        <button
-          type="button"
-          className="btn btn-primary focus-main-btn"
-          onClick={toggleRun}
-        >
-          {running ? <Pause size={16} /> : <Play size={16} />}
-          <span>{running ? "Pause" : secondsLeft === 0 ? "Restart" : "Start session"}</span>
-        </button>
-
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={resetTimer}
-          aria-label="Reset timer"
-        >
-          <RotateCcw size={15} />
-          <span>Reset</span>
-        </button>
       </div>
-    </section>
+    </div>
   );
 }
 

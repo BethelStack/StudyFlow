@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   ArrowRight,
@@ -42,6 +42,7 @@ function getDailyQuote() {
 function Dashboard() {
   const { user } = useAuth();
   const toast = useToast();
+  const navigate = useNavigate();
 
   const [stats, setStats] = useState(null);
   const [tasks, setTasks] = useState([]);
@@ -49,6 +50,7 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [focusOpen, setFocusOpen] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -78,16 +80,18 @@ function Dashboard() {
   );
 
   const handleSaved = () => {
-    toast.success("Task added to your workspace!");
-    loadDashboard();
+    toast.success("Task created!");
+    navigate("/tasks");
   };
 
-  const scrollToFocus = () => {
-    const target = document.getElementById("focus-studio");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  };
+  if (focusOpen) {
+    return (
+      <FocusTimer
+        activeTasks={activeTasks}
+        onExit={() => setFocusOpen(false)}
+      />
+    );
+  }
 
   if (loading) {
     return (
@@ -139,7 +143,7 @@ function Dashboard() {
             <button
               type="button"
               className="btn btn-hero-ghost"
-              onClick={scrollToFocus}
+              onClick={() => setFocusOpen(true)}
             >
               <Play size={15} />
               <span>Start focus</span>
@@ -227,11 +231,6 @@ function Dashboard() {
           </span>
         </Link>
       </section>
-
-      {/* Centerpiece Focus Studio */}
-      <div className="focus-section">
-        <FocusTimer activeTasks={activeTasks} />
-      </div>
 
       <TaskModal
         isOpen={modalOpen}
