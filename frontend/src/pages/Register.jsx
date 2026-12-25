@@ -71,12 +71,12 @@ function Register() {
   return (
     <div className="auth-page">
       <section className="auth-showcase">
-        <div className="auth-brand">
+        <Link to="/" className="auth-brand">
           <span className="auth-brand-mark">
             <BookOpen size={20} strokeWidth={2.2} />
           </span>
           <span>StudyFlow</span>
-        </div>
+        </Link>
 
         <div className="auth-hero">
           <h1>Build a study rhythm that sticks.</h1>
@@ -114,12 +114,12 @@ function Register() {
 
       <section className="auth-panel">
         <div className="auth-card">
-          <div className="auth-mobile-brand">
+          <Link to="/" className="auth-mobile-brand">
             <span className="sidebar-brand-mark">
               <BookOpen size={18} strokeWidth={2.2} />
             </span>
             <span>StudyFlow</span>
-          </div>
+          </Link>
 
           <h2>Create account</h2>
           <p className="auth-card-subtitle">

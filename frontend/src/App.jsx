@@ -3,7 +3,9 @@ import { Routes, Route } from "react-router-dom";
 
 import DashboardLayout from "./layouts/DashboardLayout";
 import { ProtectedRoute, PublicOnlyRoute } from "./components/ProtectedRoute";
+import { useAuth } from "./context/AuthContext";
 
+const Landing = lazy(() => import("./pages/Landing"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
@@ -22,10 +24,30 @@ function RouteFallback() {
   );
 }
 
+function HomeRoute() {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="full-loader">
+        <div className="spinner" />
+        <span>Loading StudyFlow...</span>
+      </div>
+    );
+  }
+
+  return isAuthenticated ? <DashboardLayout /> : <Landing />;
+}
+
 function App() {
   return (
     <Suspense fallback={<RouteFallback />}>
       <Routes>
+        {/* Root: Landing page when logged out, Dashboard hub when logged in */}
+        <Route path="/" element={<HomeRoute />}>
+          <Route index element={<Dashboard />} />
+        </Route>
+
         {/* Public auth pages */}
         <Route
           path="/login"
@@ -52,7 +74,6 @@ function App() {
             </ProtectedRoute>
           }
         >
-          <Route path="/" element={<Dashboard />} />
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/notifications" element={<Notifications />} />
