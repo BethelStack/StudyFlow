@@ -62,26 +62,6 @@
   text-align: right;
 }
 
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-  margin-right: 6px;
-}
-
-.status-dot.online {
-  background-color: var(--success);
-}
-
-.status-dot.offline {
-  background-color: var(--danger);
-}
-
-.status-dot.checking {
-  background-color: var(--warning);
-}
-
 .settings-actions {
   margin-top: 22px;
   padding-top: 18px;

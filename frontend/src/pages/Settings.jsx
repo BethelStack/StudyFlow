@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  AlertCircle,
   CalendarDays,
   CheckCircle2,
+  Clock,
+  ListTodo,
   LogOut,
   Mail,
-  Server,
+  Timer,
   User,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { baseURL, healthApi, tasksApi } from "../services/api";
+import { tasksApi } from "../services/api";
 import "../styles/Settings.css";
 
 function getInitials(name) {
@@ -27,7 +30,6 @@ function Settings() {
   const navigate = useNavigate();
 
   const [stats, setStats] = useState(null);
-  const [serverStatus, setServerStatus] = useState("checking");
 
   useEffect(() => {
     refreshUser();
@@ -35,11 +37,6 @@ function Settings() {
       .stats()
       .then((res) => setStats(res.data))
       .catch(() => {});
-
-    healthApi
-      .check()
-      .then(() => setServerStatus("online"))
-      .catch(() => setServerStatus("offline"));
   }, [refreshUser]);
 
   const joinedDate = user?.created_at
@@ -61,7 +58,7 @@ function Settings() {
         <div>
           <h1 className="page-title">Settings</h1>
           <p className="page-subtitle">
-            Manage your account details and check your workspace connection.
+            Manage your account details and review your study progress.
           </p>
         </div>
       </div>
@@ -116,39 +113,59 @@ function Settings() {
 
         <section className="card settings-card">
           <div className="panel-header">
-            <h2 className="panel-title">Workspace summary</h2>
+            <h2 className="panel-title">Study progress</h2>
           </div>
 
           <div className="info-rows">
             <div className="info-row">
               <span className="info-row-label">
-                <CheckCircle2 size={15} />
-                Completed tasks
+                <ListTodo size={15} />
+                Total tasks
               </span>
               <span className="info-row-value tabular">
-                {stats ? `${stats.completedTasks} / ${stats.totalTasks}` : "—"}
+                {stats ? stats.totalTasks : "—"}
               </span>
             </div>
 
             <div className="info-row">
               <span className="info-row-label">
-                <Server size={15} />
-                Backend status
+                <Clock size={15} />
+                Pending
               </span>
-              <span className="info-row-value">
-                <span className={`status-dot ${serverStatus}`} />
-                {serverStatus === "online"
-                  ? "Connected"
-                  : serverStatus === "offline"
-                    ? "Unreachable"
-                    : "Checking..."}
+              <span className="info-row-value tabular">
+                {stats ? stats.pendingTasks : "—"}
               </span>
             </div>
 
             <div className="info-row">
-              <span className="info-row-label">API endpoint</span>
-              <span className="info-row-value" style={{ fontSize: 12 }}>
-                {baseURL}
+              <span className="info-row-label">
+                <Timer size={15} />
+                In progress
+              </span>
+              <span className="info-row-value tabular">
+                {stats ? stats.inProgressTasks : "—"}
+              </span>
+            </div>
+
+            <div className="info-row">
+              <span className="info-row-label">
+                <CheckCircle2 size={15} />
+                Completed
+              </span>
+              <span className="info-row-value tabular">
+                {stats
+                  ? `${stats.completedTasks} (${Number(stats.completionPercentage).toFixed(0)}%)`
+                  : "—"}
+              </span>
+            </div>
+
+            <div className="info-row">
+              <span className="info-row-label">
+                <AlertCircle size={15} />
+                Overdue
+              </span>
+              <span className="info-row-value tabular">
+                {stats ? stats.overdueTasks : "—"}
               </span>
             </div>
           </div>

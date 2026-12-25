@@ -93,9 +93,4 @@ export const notificationsApi = {
   remove: (id) => api.delete(`/notifications/${id}`),
 };
 
-export const healthApi = {
-  check: () => api.get("/api"),
-};
-
-export { baseURL };
 export default api;
