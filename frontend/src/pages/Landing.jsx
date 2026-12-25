@@ -25,9 +25,6 @@ function Landing() {
             <a href="#features" className="landing-nav-link">
               Features
             </a>
-            <a href="#how-it-works" className="landing-nav-link">
-              How it works
-            </a>
             <Link to="/register" className="landing-nav-link">
               Focus Studio
             </Link>
@@ -134,43 +131,6 @@ function Landing() {
               reminders before anything slips through the cracks.
             </p>
           </article>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section id="how-it-works" className="landing-section" style={{ paddingTop: 12 }}>
-        <div className="landing-section-header">
-          <div className="landing-eyebrow">How it works</div>
-          <h2 className="landing-section-title">
-            Three quiet steps to a calmer semester
-          </h2>
-        </div>
-
-        <div className="steps-grid">
-          <div className="step-card">
-            <span className="step-num tabular">01</span>
-            <h3>Capture your week</h3>
-            <p>
-              Add coursework, goals, and optional reminders in seconds with our
-              clean task composer.
-            </p>
-          </div>
-          <div className="step-card">
-            <span className="step-num tabular">02</span>
-            <h3>Focus deeply</h3>
-            <p>
-              Launch fullscreen Focus Studio from your dashboard to study one
-              task at a time.
-            </p>
-          </div>
-          <div className="step-card">
-            <span className="step-num tabular">03</span>
-            <h3>Track real progress</h3>
-            <p>
-              Watch your completion ring climb and keep upcoming exams clearly
-              visible on your calendar.
-            </p>
-          </div>
         </div>
       </section>
 
