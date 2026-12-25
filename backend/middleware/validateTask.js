@@ -1,5 +1,5 @@
 function validateTask(task) {
-  const { title, description, category, priority, status, due_date } = task;
+  const { title, description, category, priority, status, due_date, reminder_at } = task;
 
   const categories = [
     "University",
@@ -49,6 +49,20 @@ function validateTask(task) {
       new Date(due_date).toISOString().slice(0, 10) !== due_date
     ) {
       return "Due date must be a valid date in YYYY-MM-DD format.";
+    }
+  }
+
+  if (reminder_at !== undefined && reminder_at !== null && reminder_at !== "") {
+    if (typeof reminder_at !== "string") {
+      return "Reminder must be a valid date and time.";
+    }
+
+    const normalized = reminder_at.includes("T")
+      ? reminder_at
+      : reminder_at.replace(" ", "T") + "Z";
+
+    if (!Number.isFinite(Date.parse(normalized))) {
+      return "Reminder must be a valid date and time.";
     }
   }
 

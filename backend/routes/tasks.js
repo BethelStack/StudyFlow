@@ -148,6 +148,32 @@ function generateNextOccurrence(task, callback) {
   });
 }
 
+// Convert ISO or MySQL datetime string to UTC MySQL DATETIME format (YYYY-MM-DD HH:MM:SS)
+function normalizeReminderAt(value) {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+    return value.toISOString().slice(0, 19).replace("T", " ");
+  }
+
+  const raw = String(value).trim();
+  if (!raw) return null;
+
+  const isoCandidate = raw.includes("T")
+    ? raw
+    : raw.replace(" ", "T") + "Z";
+  const parsed = new Date(isoCandidate);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+
+  return parsed.toISOString().slice(0, 19).replace("T", " ");
+}
+
 // Validate recurring task settings
 function validateRecurrence(body) {
   if (body.is_recurring === true || body.is_recurring === 1) {
@@ -402,9 +428,12 @@ router.post("/", authenticateToken, (req, res, next) => {
     priority,
     status,
     due_date,
+    reminder_at = null,
     is_recurring = false,
     recurrence_interval = null,
   } = req.body;
+
+  const normalizedReminder = normalizeReminderAt(reminder_at);
 
   const sql = `
         INSERT INTO tasks (
@@ -414,11 +443,13 @@ router.post("/", authenticateToken, (req, res, next) => {
             priority,
             status,
             due_date,
+            reminder_at,
+            reminder_sent,
             user_id,
             is_recurring,
             recurrence_interval
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, FALSE, ?, ?, ?)
     `;
 
   pool.query(
@@ -430,6 +461,7 @@ router.post("/", authenticateToken, (req, res, next) => {
       priority,
       status,
       due_date || null,
+      normalizedReminder,
       req.user.id,
       is_recurring,
       is_recurring ? recurrence_interval : null,
@@ -491,6 +523,8 @@ router.put("/:id", authenticateToken, (req, res, next) => {
       });
     }
 
+    const existingTask = results[0];
+
     const {
       title,
       description,
@@ -498,9 +532,25 @@ router.put("/:id", authenticateToken, (req, res, next) => {
       priority,
       status,
       due_date,
+      reminder_at = null,
       is_recurring = false,
       recurrence_interval = null,
     } = req.body;
+
+    const normalizedReminder = normalizeReminderAt(reminder_at);
+    const existingReminder = normalizeReminderAt(existingTask.reminder_at);
+    const reminderChanged = normalizedReminder !== existingReminder;
+    const nextReminderSent = reminderChanged
+      ? false
+      : Boolean(existingTask.reminder_sent);
+    const resetNextOccurrence =
+      status !== "completed" ||
+      Boolean(existingTask.is_recurring) !== Boolean(is_recurring) ||
+      existingTask.recurrence_interval !==
+        (is_recurring ? recurrence_interval : null);
+    const nextOccurrenceGenerated = resetNextOccurrence
+      ? false
+      : Boolean(existingTask.next_occurrence_generated);
 
     const updateSql = `
             UPDATE tasks
@@ -510,9 +560,11 @@ router.put("/:id", authenticateToken, (req, res, next) => {
                 priority = ?,
                 status = ?,
                 due_date = ?,
+                reminder_at = ?,
+                reminder_sent = ?,
                 is_recurring = ?,
                 recurrence_interval = ?,
-                next_occurrence_generated = FALSE
+                next_occurrence_generated = ?
             WHERE id = ? AND user_id = ?
         `;
 
@@ -525,8 +577,11 @@ router.put("/:id", authenticateToken, (req, res, next) => {
         priority,
         status,
         due_date || null,
+        normalizedReminder,
+        nextReminderSent,
         is_recurring,
         is_recurring ? recurrence_interval : null,
+        nextOccurrenceGenerated,
         id,
         req.user.id,
       ],
