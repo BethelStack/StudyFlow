@@ -4,13 +4,15 @@ import {
   AlertCircle,
   ArrowRight,
   Bell,
-  CalendarClock,
+  CalendarDays,
   Check,
   CheckCircle2,
+  CheckSquare,
   Clock,
   ListTodo,
+  Play,
   Plus,
-  Repeat,
+  Sparkles,
   Timer,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -35,8 +37,25 @@ import {
   isOverdue,
 } from "../utils/date";
 import { buildTaskUpdatePayload } from "../utils/tasks";
+import FocusTimer from "../components/FocusTimer";
 import TaskModal from "../components/TaskModal";
 import "../styles/Dashboard.css";
+
+const STUDY_QUOTES = [
+  "Turn big semesters into calm, steady progress — one focused session at a time.",
+  "Small daily steps beat last-minute cramming every single time.",
+  "Clear space, clear mind. Pick one priority and give it your full attention.",
+  "Consistency builds confidence. Keep your study rhythm gentle and steady.",
+  "Progress matters more than perfection. Start with the next small step.",
+];
+
+function getDailyQuote() {
+  const dayOfYear = Math.floor(
+    (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) /
+      (1000 * 60 * 60 * 24),
+  );
+  return STUDY_QUOTES[dayOfYear % STUDY_QUOTES.length];
+}
 
 function Dashboard() {
   const { user } = useAuth();
@@ -46,7 +65,7 @@ function Dashboard() {
 
   const [stats, setStats] = useState(null);
   const [tasks, setTasks] = useState([]);
-  const [notifications, setNotifications] = useState([]);
+  const [unreadNotifications, setUnreadNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -63,9 +82,9 @@ function Dashboard() {
       ]);
       setStats(statsRes.data);
       setTasks(allTasks);
-      setNotifications(Array.isArray(unreadRes.data) ? unreadRes.data : []);
+      setUnreadNotifications(Array.isArray(unreadRes.data) ? unreadRes.data : []);
     } catch (err) {
-      setError(getErrorMessage(err, "Could not load your dashboard."));
+      setError(getErrorMessage(err, "Could not load your StudyFlow hub."));
     } finally {
       setLoading(false);
     }
@@ -75,11 +94,14 @@ function Dashboard() {
     loadDashboard();
   }, [loadDashboard]);
 
-  const upcomingTasks = useMemo(() => {
-    return tasks.filter((task) => task.status !== "completed").slice(0, 6);
-  }, [tasks]);
+  const activeTasks = useMemo(
+    () => tasks.filter((task) => task.status !== "completed"),
+    [tasks],
+  );
 
-  const categoryBreakdown = useMemo(() => {
+  const upNextTask = activeTasks[0] || null;
+
+  const activeCategories = useMemo(() => {
     const counts = {};
     for (const category of TASK_CATEGORIES) counts[category] = 0;
     for (const task of tasks) {
@@ -93,7 +115,7 @@ function Dashboard() {
       count: counts[category],
       percent: Math.round((counts[category] / max) * 100),
       style: getCategoryStyle(category),
-    }));
+    })).filter((item) => item.count > 0);
   }, [tasks]);
 
   const handleCompleteTask = async (task) => {
@@ -103,12 +125,11 @@ function Dashboard() {
         task.id,
         buildTaskUpdatePayload(task, { status: "completed" }),
       );
-
-      if (data?.nextOccurrenceId) {
-        toast.success("Completed! Next recurring task has been scheduled.");
-      } else {
-        toast.success("Task marked as completed!");
-      }
+      toast.success(
+        data?.nextOccurrenceId
+          ? "Completed! Next recurring task has been scheduled."
+          : "Nice work — task completed!",
+      );
       await Promise.all([loadDashboard(), refreshUnreadCount()]);
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not update task."));
@@ -119,27 +140,41 @@ function Dashboard() {
 
   const handleSaved = ({ isEditing, response }) => {
     if (isEditing) {
-      if (response?.nextOccurrenceId) {
-        toast.success("Task updated! Next recurring task scheduled.");
-      } else {
-        toast.success("Task updated.");
-      }
+      toast.success(
+        response?.nextOccurrenceId
+          ? "Task updated! Next recurring task scheduled."
+          : "Task updated.",
+      );
     } else {
-      toast.success("Task created!");
+      toast.success("Task added to your workspace!");
     }
     loadDashboard();
   };
 
-  const firstName = user?.name?.split(" ")[0] || "Student";
+  const scrollToFocus = () => {
+    const target = document.getElementById("focus-studio");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
 
   if (loading) {
     return (
       <div className="page-loader">
         <div className="spinner" />
-        <span>Loading your dashboard...</span>
+        <span>Preparing your StudyFlow hub...</span>
       </div>
     );
   }
+
+  const firstName = user?.name?.split(" ")[0] || "Student";
+  const completionPct = Math.min(
+    100,
+    Math.max(0, Number(stats?.completionPercentage ?? 0)),
+  );
+  const ringRadius = 62;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - completionPct / 100);
 
   const statCards = [
     {
@@ -185,31 +220,8 @@ function Dashboard() {
     },
   ].filter((item) => item.alwaysShow || item.value > 0);
 
-  const completionPct = Number(stats?.completionPercentage ?? 0);
-
   return (
     <div className="fade-in">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">
-            {getGreeting()}, {firstName}
-          </h1>
-          <p className="page-subtitle">{formatFullDate()}</p>
-        </div>
-
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => {
-            setEditingTask(null);
-            setModalOpen(true);
-          }}
-        >
-          <Plus size={17} />
-          <span>New task</span>
-        </button>
-      </div>
-
       {error && (
         <div className="alert alert-error" style={{ marginBottom: 18 }} role="alert">
           <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
@@ -217,7 +229,64 @@ function Dashboard() {
         </div>
       )}
 
-      <section className="stats-grid" aria-label="Task statistics">
+      {/* Editorial Hero Banner */}
+      <section className="sf-hero">
+        <div className="sf-hero-content">
+          <div className="sf-hero-date">
+            <Sparkles size={13} />
+            <span>{formatFullDate()}</span>
+          </div>
+          <h1 className="sf-hero-title">
+            {getGreeting()}, {firstName}
+          </h1>
+          <p className="sf-hero-quote">{getDailyQuote()}</p>
+          <div className="sf-hero-actions">
+            <button
+              type="button"
+              className="btn btn-hero-primary"
+              onClick={() => {
+                setEditingTask(null);
+                setModalOpen(true);
+              }}
+            >
+              <Plus size={16} />
+              <span>Create task</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-hero-ghost"
+              onClick={scrollToFocus}
+            >
+              <Play size={15} />
+              <span>Start focus</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          className="sf-hero-ring"
+          aria-label={`${completionPct.toFixed(0)}% of tasks completed`}
+        >
+          <svg className="sf-progress-svg" viewBox="0 0 152 152" aria-hidden="true">
+            <circle className="sf-progress-track" cx="76" cy="76" r={ringRadius} />
+            <circle
+              className="sf-progress-fill"
+              cx="76"
+              cy="76"
+              r={ringRadius}
+              strokeDasharray={ringCircumference}
+              strokeDashoffset={ringOffset}
+            />
+          </svg>
+          <div className="sf-hero-ring-label">
+            <span className="sf-hero-pct tabular">{completionPct.toFixed(0)}%</span>
+            <span className="sf-hero-ring-sub">Completed</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Dynamic Non-Zero Stat Cards */}
+      <section className="stats-grid" aria-label="Task summary">
         {statCards.map((item) => {
           const Icon = item.icon;
           return (
@@ -227,178 +296,139 @@ function Dashboard() {
               className="stat-card"
               onClick={() => navigate(item.to)}
             >
-              <div className="stat-card-top">
-                <span className="stat-label">{item.label}</span>
-                <span
-                  className="stat-icon"
-                  style={{ backgroundColor: item.bg, color: item.color }}
-                >
-                  <Icon size={16} />
-                </span>
+              <div>
+                <div className="stat-label">{item.label}</div>
+                <div className="stat-value tabular">{item.value}</div>
               </div>
-              <div className="stat-value tabular">{item.value}</div>
+              <span
+                className="stat-icon"
+                style={{ backgroundColor: item.bg, color: item.color }}
+              >
+                <Icon size={18} />
+              </span>
             </button>
           );
         })}
       </section>
 
-      <section className="card progress-card">
-        <div className="progress-card-info">
-          <div className="progress-header">
-            <h2>Overall completion</h2>
-            <span className="progress-pct tabular">{completionPct.toFixed(0)}%</span>
-          </div>
-          <div className="progress-track">
-            <div
-              className="progress-fill"
-              style={{ width: `${Math.min(100, Math.max(0, completionPct))}%` }}
-            />
-          </div>
-          <p className="progress-meta tabular">
-            {stats?.completedTasks ?? 0} of {stats?.totalTasks ?? 0} tasks completed
-            {(stats?.overdueTasks ?? 0) > 0
-              ? ` · ${stats.overdueTasks} overdue`
-              : " · You're caught up on deadlines"}
-          </p>
-        </div>
-      </section>
-
+      {/* Centerpiece: Focus Studio + Today's Flow */}
       <section className="dashboard-grid">
-        <div className="card panel-card">
-          <div className="panel-header">
-            <h2 className="panel-title">Upcoming deadlines</h2>
-            <Link to="/tasks" className="panel-link">
-              View all <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          {upcomingTasks.length === 0 ? (
-            <div className="empty-state" style={{ padding: "32px 16px" }}>
-              <div className="empty-state-icon">
-                <CalendarClock size={22} />
-              </div>
-              <h3>All clear for now</h3>
-              <p>Add a task to stay ahead of assignments, exams, and personal goals.</p>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => {
-                  setEditingTask(null);
-                  setModalOpen(true);
-                }}
-              >
-                <Plus size={15} />
-                <span>Add your first task</span>
-              </button>
-            </div>
-          ) : (
-            <div className="upcoming-list">
-              {upcomingTasks.map((task) => {
-                const overdue = isOverdue(task);
-                const catStyle = getCategoryStyle(task.category);
-                return (
-                  <div
-                    key={task.id}
-                    className={`upcoming-item ${overdue ? "overdue" : ""}`}
-                  >
-                    <button
-                      type="button"
-                      className="check-circle"
-                      disabled={togglingId === task.id}
-                      onClick={() => handleCompleteTask(task)}
-                      aria-label={`Mark "${task.title}" as completed`}
-                    >
-                      <Check size={13} strokeWidth={3} />
-                    </button>
-
-                    <button
-                      type="button"
-                      className="upcoming-body"
-                      style={{
-                        border: "none",
-                        background: "transparent",
-                        textAlign: "left",
-                      }}
-                      onClick={() => {
-                        setEditingTask(task);
-                        setModalOpen(true);
-                      }}
-                    >
-                      <div className="upcoming-title">{task.title}</div>
-                      <div className="upcoming-meta">
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                          <span
-                            className="category-dot"
-                            style={{ backgroundColor: catStyle.color }}
-                          />
-                          {task.category}
-                        </span>
-                        <span className={overdue ? "form-error-text" : ""}>
-                          {overdue ? `Overdue · ${formatDueDate(task.due_date)}` : formatDueDate(task.due_date)}
-                        </span>
-                        {Boolean(task.is_recurring) && (
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                            <Repeat size={12} />
-                            {task.recurrence_interval}
-                          </span>
-                        )}
-                        {task.reminder_at && !task.reminder_sent && (
-                          <span
-                            style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
-                            title="Reminder scheduled"
-                          >
-                            <Bell size={12} />
-                            Reminder set
-                          </span>
-                        )}
-                      </div>
-                    </button>
-
-                    <span className={`badge badge-${task.priority}`}>
-                      {getPriorityLabel(task.priority)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <FocusTimer activeTasks={activeTasks} />
 
         <div className="dashboard-side">
           <div className="card panel-card">
             <div className="panel-header">
-              <h2 className="panel-title">Unread reminders</h2>
-              <Link to="/notifications" className="panel-link">
-                See all <ArrowRight size={14} />
+              <h2 className="panel-title">Up next</h2>
+              <Link to="/tasks" className="panel-link">
+                Manage tasks <ArrowRight size={14} />
               </Link>
             </div>
 
-            {notifications.length === 0 ? (
-              <div className="empty-state" style={{ padding: "22px 12px" }}>
-                <div className="empty-state-icon">
-                  <Bell size={20} />
+            {!upNextTask ? (
+              <div className="reminder-status-row">
+                <span className="reminder-status-icon">
+                  <CheckCircle2 size={17} />
+                </span>
+                <div>
+                  <div className="reminder-status-text">Nothing urgent waiting</div>
+                  <div className="reminder-status-sub">
+                    Add a study goal or enjoy a calm break.
+                  </div>
                 </div>
-                <h3>No unread reminders</h3>
-                <p>Reminder alerts from upcoming deadlines will appear here.</p>
               </div>
             ) : (
-              <div className="notif-preview-list">
-                {notifications.slice(0, 4).map((item) => (
-                  <Link
-                    key={item.id}
-                    to="/notifications"
-                    className="notif-preview-item"
-                  >
-                    <span className="notif-preview-icon">
-                      <Bell size={14} />
+              <div
+                className={`upnext-box ${isOverdue(upNextTask) ? "overdue" : ""}`}
+              >
+                <button
+                  type="button"
+                  className="check-circle"
+                  disabled={togglingId === upNextTask.id}
+                  onClick={() => handleCompleteTask(upNextTask)}
+                  aria-label={`Complete "${upNextTask.title}"`}
+                >
+                  <Check size={13} strokeWidth={3} />
+                </button>
+                <button
+                  type="button"
+                  className="upnext-body"
+                  onClick={() => {
+                    setEditingTask(upNextTask);
+                    setModalOpen(true);
+                  }}
+                >
+                  <div className="upnext-title">{upNextTask.title}</div>
+                  <div className="upnext-meta">
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 5,
+                      }}
+                    >
+                      <span
+                        className="category-dot"
+                        style={{
+                          backgroundColor: getCategoryStyle(upNextTask.category).color,
+                        }}
+                      />
+                      {upNextTask.category}
                     </span>
-                    <div>
-                      <div className="notif-preview-text">{item.message}</div>
-                      <div className="notif-preview-time">
-                        {formatRelativeTime(item.created_at)}
-                      </div>
+                    <span className={isOverdue(upNextTask) ? "form-error-text" : ""}>
+                      {isOverdue(upNextTask)
+                        ? `Overdue · ${formatDueDate(upNextTask.due_date)}`
+                        : formatDueDate(upNextTask.due_date)}
+                    </span>
+                  </div>
+                </button>
+                <span className={`badge badge-${upNextTask.priority}`}>
+                  {getPriorityLabel(upNextTask.priority)}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="card panel-card">
+            <div className="panel-header">
+              <h2 className="panel-title">Study balance</h2>
+            </div>
+
+            {activeCategories.length === 0 ? (
+              <div className="reminder-status-row">
+                <span className="reminder-status-icon">
+                  <Sparkles size={16} />
+                </span>
+                <div>
+                  <div className="reminder-status-text">Ready to plan</div>
+                  <div className="reminder-status-sub">
+                    Categories appear automatically as you add tasks.
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="category-bars">
+                {activeCategories.map((item) => (
+                  <div key={item.category} className="category-bar-row">
+                    <div className="category-bar-label">
+                      <span className="category-bar-name">
+                        <span
+                          className="category-dot"
+                          style={{ backgroundColor: item.style.color }}
+                        />
+                        {item.category}
+                      </span>
+                      <span className="tabular">{item.count}</span>
                     </div>
-                  </Link>
+                    <div className="category-bar-track">
+                      <div
+                        className="category-bar-fill"
+                        style={{
+                          width: `${Math.max(10, item.percent)}%`,
+                          backgroundColor: item.style.color,
+                        }}
+                      />
+                    </div>
+                  </div>
                 ))}
               </div>
             )}
@@ -406,36 +436,95 @@ function Dashboard() {
 
           <div className="card panel-card">
             <div className="panel-header">
-              <h2 className="panel-title">Tasks by category</h2>
+              <h2 className="panel-title">Reminders</h2>
+              <Link to="/notifications" className="panel-link">
+                Open <ArrowRight size={14} />
+              </Link>
             </div>
 
-            <div className="category-bars">
-              {categoryBreakdown.map((item) => (
-                <div key={item.category} className="category-bar-row">
-                  <div className="category-bar-label">
-                    <span className="category-bar-name">
-                      <span
-                        className="category-dot"
-                        style={{ backgroundColor: item.style.color }}
-                      />
-                      {item.category}
-                    </span>
-                    <span className="tabular">{item.count}</span>
-                  </div>
-                  <div className="category-bar-track">
-                    <div
-                      className="category-bar-fill"
-                      style={{
-                        width: item.count === 0 ? "0%" : `${Math.max(8, item.percent)}%`,
-                        backgroundColor: item.style.color,
-                      }}
-                    />
-                  </div>
+            <Link to="/notifications" className="reminder-status-row">
+              <span className="reminder-status-icon">
+                <Bell size={16} />
+              </span>
+              <div>
+                <div className="reminder-status-text">
+                  {unreadNotifications.length > 0
+                    ? unreadNotifications[0].message
+                    : "You're all caught up"}
                 </div>
-              ))}
-            </div>
+                <div className="reminder-status-sub">
+                  {unreadNotifications.length > 0
+                    ? `${unreadNotifications.length} unread · ${formatRelativeTime(unreadNotifications[0].created_at)}`
+                    : "No unread reminders right now"}
+                </div>
+              </div>
+            </Link>
           </div>
         </div>
+      </section>
+
+      {/* Workspace Hub Launch Cards */}
+      <section className="hub-grid" aria-label="Explore StudyFlow">
+        <Link to="/tasks" className="hub-card">
+          <div className="hub-card-top">
+            <span
+              className="hub-icon"
+              style={{ backgroundColor: "#E6F0EC", color: "#2F6F5E" }}
+            >
+              <CheckSquare size={19} />
+            </span>
+            <ArrowRight size={17} className="hub-arrow" />
+          </div>
+          <h3>My Tasks</h3>
+          <p>
+            Search, filter, prioritize, and automate recurring coursework or daily
+            study habits.
+          </p>
+          <span className="hub-meta tabular">
+            {activeTasks.length} active{" "}
+            {activeTasks.length === 1 ? "task" : "tasks"}
+          </span>
+        </Link>
+
+        <Link to="/calendar" className="hub-card">
+          <div className="hub-card-top">
+            <span
+              className="hub-icon"
+              style={{ backgroundColor: "#EBF1F6", color: "#3A6085" }}
+            >
+              <CalendarDays size={19} />
+            </span>
+            <ArrowRight size={17} className="hub-arrow" />
+          </div>
+          <h3>Study Calendar</h3>
+          <p>
+            Map every exam, assignment, and deadline across the month so nothing
+            sneaks up on you.
+          </p>
+          <span className="hub-meta">View month schedule</span>
+        </Link>
+
+        <Link to="/notifications" className="hub-card">
+          <div className="hub-card-top">
+            <span
+              className="hub-icon"
+              style={{ backgroundColor: "#FBF3E2", color: "#A86B14" }}
+            >
+              <Bell size={19} />
+            </span>
+            <ArrowRight size={17} className="hub-arrow" />
+          </div>
+          <h3>Notifications</h3>
+          <p>
+            Review scheduled reminders and jump straight into any task when it is
+            time to act.
+          </p>
+          <span className="hub-meta tabular">
+            {unreadNotifications.length > 0
+              ? `${unreadNotifications.length} unread`
+              : "All caught up"}
+          </span>
+        </Link>
       </section>
 
       <TaskModal
