@@ -74,6 +74,7 @@ export const authApi = {
   register: (payload) => api.post("/auth/register", payload),
   me: () => api.get("/auth/me"),
   updateProfile: (payload) => api.patch("/auth/profile", payload),
+  changePassword: (payload) => api.patch("/auth/password", payload),
 };
 
 export const tasksApi = {

@@ -4,15 +4,21 @@ import {
   AlertCircle,
   CalendarDays,
   Camera,
+  Check,
   CheckCircle2,
   Clock,
+  Eye,
+  EyeOff,
   ListTodo,
+  Lock,
   LogOut,
   Mail,
+  Pencil,
   Timer,
   Trash2,
   Upload,
   User,
+  X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -29,6 +35,19 @@ function Settings() {
   const fileInputRef = useRef(null);
   const [stats, setStats] = useState(null);
   const [uploading, setUploading] = useState(false);
+
+  // Edit display name state
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState("");
+  const [savingName, setSavingName] = useState(false);
+
+  // Change password state
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
 
   useEffect(() => {
     refreshUser();
@@ -91,6 +110,73 @@ function Settings() {
     }
   };
 
+  const startEditName = () => {
+    setNameInput(user?.name || "");
+    setEditingName(true);
+  };
+
+  const handleSaveName = async (event) => {
+    event.preventDefault();
+    const trimmed = nameInput.trim();
+    if (!trimmed) {
+      toast.error("Name cannot be empty.");
+      return;
+    }
+    if (trimmed === user?.name) {
+      setEditingName(false);
+      return;
+    }
+
+    try {
+      setSavingName(true);
+      const { data } = await authApi.updateProfile({ name: trimmed });
+      if (data?.user) {
+        updateUser(data.user);
+      }
+      setEditingName(false);
+      toast.success("Name updated!");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not update name."));
+    } finally {
+      setSavingName(false);
+    }
+  };
+
+  const handleChangePassword = async (event) => {
+    event.preventDefault();
+    setPasswordError("");
+
+    if (!currentPassword || !newPassword) {
+      setPasswordError("Please fill in your current and new passwords.");
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPasswordError("New password must contain at least 8 characters.");
+      return;
+    }
+    if (newPassword === currentPassword) {
+      setPasswordError("New password must be different from your current password.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("New passwords do not match.");
+      return;
+    }
+
+    try {
+      setSavingPassword(true);
+      await authApi.changePassword({ currentPassword, newPassword });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success("Password updated successfully!");
+    } catch (err) {
+      setPasswordError(getErrorMessage(err, "Could not update password."));
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
   const handleLogout = () => {
     logout();
     navigate("/", { replace: true });
@@ -102,111 +188,247 @@ function Settings() {
         <div>
           <h1 className="page-title">Settings</h1>
           <p className="page-subtitle">
-            Manage your account details and review your study progress.
+            Manage your account details, security, and study progress.
           </p>
         </div>
       </div>
 
       <div className="settings-grid">
-        <section className="card settings-card">
-          <div className="profile-hero">
-            <div className="profile-avatar-wrap">
-              <Avatar user={user} size="lg" />
-              <button
-                type="button"
-                className="profile-avatar-overlay"
-                onClick={openFilePicker}
-                disabled={uploading}
-                aria-label="Upload profile picture"
-                title="Change profile picture"
-              >
-                <Camera size={13} />
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                onChange={handleFileChange}
-                hidden
-              />
-            </div>
-
-            <div className="profile-hero-info">
-              <h2>{user?.name || "Student"}</h2>
-              <p>{user?.email || ""}</p>
-
-              <div className="profile-photo-actions">
+        <div className="settings-stack">
+          <section className="card settings-card">
+            <div className="profile-hero">
+              <div className="profile-avatar-wrap">
+                <Avatar user={user} size="lg" />
                 <button
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  className="profile-avatar-overlay"
                   onClick={openFilePicker}
                   disabled={uploading}
+                  aria-label="Upload profile picture"
+                  title="Change profile picture"
                 >
-                  <Upload size={13} />
-                  <span>
-                    {uploading
-                      ? "Saving..."
-                      : user?.avatar_url
-                        ? "Change photo"
-                        : "Add photo"}
-                  </span>
+                  <Camera size={13} />
                 </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={handleFileChange}
+                  hidden
+                />
+              </div>
 
-                {user?.avatar_url && (
+              <div className="profile-hero-info">
+                <h2>{user?.name || "Student"}</h2>
+                <p>{user?.email || ""}</p>
+
+                <div className="profile-photo-actions">
                   <button
                     type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={handleRemoveAvatar}
+                    className="btn btn-secondary btn-sm"
+                    onClick={openFilePicker}
                     disabled={uploading}
                   >
-                    <Trash2 size={13} />
-                    <span>Remove</span>
+                    <Upload size={13} />
+                    <span>
+                      {uploading
+                        ? "Saving..."
+                        : user?.avatar_url
+                          ? "Change photo"
+                          : "Add photo"}
+                    </span>
                   </button>
+
+                  {user?.avatar_url && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={handleRemoveAvatar}
+                      disabled={uploading}
+                    >
+                      <Trash2 size={13} />
+                      <span>Remove</span>
+                    </button>
+                  )}
+                </div>
+                <div className="profile-photo-hint">
+                  Optional · PNG, JPG, WebP, or GIF (max 5 MB)
+                </div>
+              </div>
+            </div>
+
+            <div className="info-rows">
+              <div className="info-row">
+                <span className="info-row-label">
+                  <User size={15} />
+                  Full name
+                </span>
+
+                {editingName ? (
+                  <form className="inline-name-form" onSubmit={handleSaveName}>
+                    <input
+                      type="text"
+                      className="form-input inline-name-input"
+                      maxLength={100}
+                      value={nameInput}
+                      onChange={(event) => setNameInput(event.target.value)}
+                      autoFocus
+                    />
+                    <button
+                      type="submit"
+                      className="btn btn-primary btn-sm"
+                      disabled={savingName}
+                      aria-label="Save name"
+                    >
+                      <Check size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      disabled={savingName}
+                      onClick={() => setEditingName(false)}
+                      aria-label="Cancel name edit"
+                    >
+                      <X size={14} />
+                    </button>
+                  </form>
+                ) : (
+                  <div className="info-row-editable">
+                    <span className="info-row-value">{user?.name || "—"}</span>
+                    <button
+                      type="button"
+                      className="btn-icon"
+                      aria-label="Edit name"
+                      title="Edit name"
+                      onClick={startEditName}
+                    >
+                      <Pencil size={14} />
+                    </button>
+                  </div>
                 )}
               </div>
-              <div className="profile-photo-hint">
-                Optional · PNG, JPG, WebP, or GIF (max 5 MB)
+
+              <div className="info-row">
+                <span className="info-row-label">
+                  <Mail size={15} />
+                  Email address
+                </span>
+                <span className="info-row-value">{user?.email || "—"}</span>
+              </div>
+
+              <div className="info-row">
+                <span className="info-row-label">
+                  <CalendarDays size={15} />
+                  Member since
+                </span>
+                <span className="info-row-value">{joinedDate}</span>
               </div>
             </div>
-          </div>
 
-          <div className="info-rows">
-            <div className="info-row">
-              <span className="info-row-label">
-                <User size={15} />
-                Full name
-              </span>
-              <span className="info-row-value">{user?.name || "—"}</span>
+            <div className="settings-actions">
+              <button
+                type="button"
+                className="btn btn-danger-soft"
+                onClick={handleLogout}
+              >
+                <LogOut size={15} />
+                <span>Sign out of StudyFlow</span>
+              </button>
+            </div>
+          </section>
+
+          <section className="card settings-card">
+            <div className="panel-header" style={{ marginBottom: 16 }}>
+              <h2 className="panel-title" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                <Lock size={16} color="var(--primary)" />
+                <span>Change password</span>
+              </h2>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setShowPasswords((prev) => !prev)}
+              >
+                {showPasswords ? <EyeOff size={14} /> : <Eye size={14} />}
+                <span>{showPasswords ? "Hide" : "Show"}</span>
+              </button>
             </div>
 
-            <div className="info-row">
-              <span className="info-row-label">
-                <Mail size={15} />
-                Email address
-              </span>
-              <span className="info-row-value">{user?.email || "—"}</span>
-            </div>
+            <form className="password-form" onSubmit={handleChangePassword} noValidate>
+              {passwordError && (
+                <div className="alert alert-error" role="alert">
+                  <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                  <span>{passwordError}</span>
+                </div>
+              )}
 
-            <div className="info-row">
-              <span className="info-row-label">
-                <CalendarDays size={15} />
-                Member since
-              </span>
-              <span className="info-row-value">{joinedDate}</span>
-            </div>
-          </div>
+              <div className="form-field">
+                <label htmlFor="current-password" className="form-label">
+                  Current password
+                </label>
+                <input
+                  id="current-password"
+                  type={showPasswords ? "text" : "password"}
+                  className="form-input"
+                  autoComplete="current-password"
+                  placeholder="Enter current password"
+                  value={currentPassword}
+                  onChange={(event) => {
+                    setCurrentPassword(event.target.value);
+                    if (passwordError) setPasswordError("");
+                  }}
+                />
+              </div>
 
-          <div className="settings-actions">
-            <button
-              type="button"
-              className="btn btn-danger-soft"
-              onClick={handleLogout}
-            >
-              <LogOut size={15} />
-              <span>Sign out of StudyFlow</span>
-            </button>
-          </div>
-        </section>
+              <div className="password-grid-2">
+                <div className="form-field">
+                  <label htmlFor="new-password" className="form-label">
+                    New password
+                  </label>
+                  <input
+                    id="new-password"
+                    type={showPasswords ? "text" : "password"}
+                    className="form-input"
+                    autoComplete="new-password"
+                    placeholder="At least 8 characters"
+                    value={newPassword}
+                    onChange={(event) => {
+                      setNewPassword(event.target.value);
+                      if (passwordError) setPasswordError("");
+                    }}
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="confirm-new-password" className="form-label">
+                    Confirm new password
+                  </label>
+                  <input
+                    id="confirm-new-password"
+                    type={showPasswords ? "text" : "password"}
+                    className="form-input"
+                    autoComplete="new-password"
+                    placeholder="Repeat new password"
+                    value={confirmPassword}
+                    onChange={(event) => {
+                      setConfirmPassword(event.target.value);
+                      if (passwordError) setPasswordError("");
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="settings-actions" style={{ marginTop: 4, paddingTop: 14 }}>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={savingPassword}
+                >
+                  {savingPassword ? "Updating..." : "Update password"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
 
         <section className="card settings-card">
           <div className="panel-header">

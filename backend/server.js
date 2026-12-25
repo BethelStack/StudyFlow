@@ -11,7 +11,45 @@ const authRoutes = require("./routes/auth");
 const notificationRoutes = require("./routes/notifications");
 const errorHandler = require("./middleware/errorHandler");
 
-app.use(cors());
+app.disable("x-powered-by");
+
+// Basic security headers
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  next();
+});
+
+// Configure allowed CORS origins from CORS_ORIGIN env (comma-separated)
+const defaultOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:4173",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:4173",
+];
+const envOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set(
+  envOrigins.length > 0 ? envOrigins : defaultOrigins,
+);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow requests with no Origin header (curl, server-to-server, mobile)
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    credentials: false,
+  }),
+);
+
 app.use(express.json({ limit: "1mb" }));
 
 // Routes
@@ -25,7 +63,7 @@ app.get("/", (req, res) => {
 });
 
 app.get("/api", (req, res) => {
-  res.status(200).send("StudyFlow server is working.");
+  res.status(200).json({ status: "ok", message: "StudyFlow server is working." });
 });
 
 // 404 handler

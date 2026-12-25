@@ -3,11 +3,18 @@ const bcrypt = require("bcrypt");
 const express = require("express");
 const pool = require("../db");
 const authenticateToken = require("../middleware/authenticateToken");
+const createRateLimiter = require("../middleware/rateLimit");
 
 const router = express.Router();
 
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: "Too many authentication attempts. Please wait a few minutes and try again.",
+});
+
 // REGISTER
-router.post("/register", (req, res) => {
+router.post("/register", authLimiter, (req, res) => {
   const { name, email, password } = req.body;
 
   // Validate input types
@@ -106,7 +113,7 @@ router.post("/register", (req, res) => {
 });
 
 // LOGIN
-router.post("/login", (req, res) => {
+router.post("/login", authLimiter, (req, res) => {
   const { email, password } = req.body;
 
   if (
@@ -303,6 +310,90 @@ router.patch("/profile", authenticateToken, (req, res) => {
       return res.status(200).json({
         message: "Profile updated successfully.",
         user: results[0],
+      });
+    });
+  });
+});
+
+// CHANGE PASSWORD
+router.patch("/password", authLimiter, authenticateToken, (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  if (
+    typeof currentPassword !== "string" ||
+    typeof newPassword !== "string" ||
+    !currentPassword ||
+    !newPassword
+  ) {
+    return res.status(400).json({
+      message: "Current password and new password are required.",
+    });
+  }
+
+  if (newPassword.length < 8) {
+    return res.status(400).json({
+      message: "New password must contain at least 8 characters.",
+    });
+  }
+
+  if (currentPassword === newPassword) {
+    return res.status(400).json({
+      message: "New password must be different from your current password.",
+    });
+  }
+
+  const findSql = "SELECT password FROM users WHERE id = ?";
+
+  pool.query(findSql, [req.user.id], (error, results) => {
+    if (error) {
+      console.error(error);
+      return res.status(500).json({
+        message: "Database error.",
+      });
+    }
+
+    if (results.length === 0) {
+      return res.status(404).json({
+        message: "User not found.",
+      });
+    }
+
+    bcrypt.compare(currentPassword, results[0].password, (compareError, isMatch) => {
+      if (compareError) {
+        console.error(compareError);
+        return res.status(500).json({
+          message: "Could not verify current password.",
+        });
+      }
+
+      if (!isMatch) {
+        return res.status(401).json({
+          message: "Current password is incorrect.",
+        });
+      }
+
+      bcrypt.hash(newPassword, 10, (hashError, hashedPassword) => {
+        if (hashError) {
+          console.error(hashError);
+          return res.status(500).json({
+            message: "Could not secure the new password.",
+          });
+        }
+
+        const updateSql = "UPDATE users SET password = ? WHERE id = ?";
+
+        pool.query(updateSql, [hashedPassword, req.user.id], (updateError) => {
+          if (updateError) {
+            console.error(updateError);
+            return res.status(500).json({
+              message: "Could not update password.",
+            });
+          }
+
+          return res.status(200).json({
+            message: "Password updated successfully.",
+          });
+        });
       });
     });
   });
