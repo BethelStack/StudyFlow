@@ -12,7 +12,7 @@ const notificationRoutes = require("./routes/notifications");
 const errorHandler = require("./middleware/errorHandler");
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 // Routes
 app.use("/tasks", taskRoutes);

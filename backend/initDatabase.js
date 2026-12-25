@@ -53,9 +53,12 @@ async function initializeDatabase() {
                 name VARCHAR(100) NOT NULL,
                 email VARCHAR(255) NOT NULL UNIQUE,
                 password VARCHAR(255) NOT NULL,
+                avatar_url MEDIUMTEXT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         `);
+
+    await addColumn("users", "avatar_url", "MEDIUMTEXT NULL");
 
     // 2. Create tasks table
     await db.query(`

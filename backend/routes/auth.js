@@ -123,7 +123,7 @@ router.post("/login", (req, res) => {
   const normalizedEmail = email.trim().toLowerCase();
 
   const sql = `
-        SELECT id, name, email, password
+        SELECT id, name, email, password, avatar_url
         FROM users
         WHERE email = ?
     `;
@@ -180,6 +180,7 @@ router.post("/login", (req, res) => {
           id: user.id,
           name: user.name,
           email: user.email,
+          avatar_url: user.avatar_url || null,
         },
       });
     });
@@ -189,7 +190,7 @@ router.post("/login", (req, res) => {
 // GET CURRENT LOGGED-IN USER
 router.get("/me", authenticateToken, (req, res) => {
   const sql = `
-        SELECT id, name, email, created_at
+        SELECT id, name, email, avatar_url, created_at
         FROM users
         WHERE id = ?
     `;
@@ -210,6 +211,99 @@ router.get("/me", authenticateToken, (req, res) => {
 
     return res.status(200).json({
       user: results[0],
+    });
+  });
+});
+
+// UPDATE PROFILE (OPTIONAL NAME / PROFILE PICTURE)
+const ALLOWED_AVATAR_REGEX = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const MAX_AVATAR_BYTES = 512 * 1024; // 512 KB base64 payload limit
+
+router.patch("/profile", authenticateToken, (req, res) => {
+  const { name, avatar_url } = req.body;
+
+  if (name === undefined && avatar_url === undefined) {
+    return res.status(400).json({
+      message: "Provide a name or profile picture to update.",
+    });
+  }
+
+  const updates = [];
+  const values = [];
+
+  if (name !== undefined) {
+    if (typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({
+        message: "Name cannot be empty.",
+      });
+    }
+    if (name.trim().length > 100) {
+      return res.status(400).json({
+        message: "Name cannot exceed 100 characters.",
+      });
+    }
+    updates.push("name = ?");
+    values.push(name.trim());
+  }
+
+  if (avatar_url !== undefined) {
+    if (avatar_url === null || avatar_url === "") {
+      updates.push("avatar_url = NULL");
+    } else if (
+      typeof avatar_url !== "string" ||
+      !ALLOWED_AVATAR_REGEX.test(avatar_url)
+    ) {
+      return res.status(400).json({
+        message: "Profile picture must be a valid PNG, JPEG, WebP, or GIF image.",
+      });
+    } else if (avatar_url.length > MAX_AVATAR_BYTES) {
+      return res.status(400).json({
+        message: "Profile picture is too large. Please choose a smaller image.",
+      });
+    } else {
+      updates.push("avatar_url = ?");
+      values.push(avatar_url);
+    }
+  }
+
+  const updateSql = `
+        UPDATE users
+        SET ${updates.join(", ")}
+        WHERE id = ?
+    `;
+
+  pool.query(updateSql, [...values, req.user.id], (updateError) => {
+    if (updateError) {
+      console.error(updateError);
+      return res.status(500).json({
+        message: "Could not update profile.",
+      });
+    }
+
+    const fetchSql = `
+          SELECT id, name, email, avatar_url, created_at
+          FROM users
+          WHERE id = ?
+      `;
+
+    pool.query(fetchSql, [req.user.id], (fetchError, results) => {
+      if (fetchError) {
+        console.error(fetchError);
+        return res.status(500).json({
+          message: "Database error.",
+        });
+      }
+
+      if (results.length === 0) {
+        return res.status(404).json({
+          message: "User not found.",
+        });
+      }
+
+      return res.status(200).json({
+        message: "Profile updated successfully.",
+        user: results[0],
+      });
     });
   });
 });

@@ -3,16 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { Bell, LogOut, Menu, Search, Settings } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useNotifications } from "../context/NotificationsContext";
-
-function getInitials(name) {
-  if (!name) return "S";
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || "")
-    .join("");
-}
+import Avatar from "./Avatar";
 
 function Header({ onMenuClick }) {
   const { user, logout } = useAuth();
@@ -94,9 +85,7 @@ function Header({ onMenuClick }) {
             aria-expanded={menuOpen}
             aria-haspopup="menu"
           >
-            <span className="avatar" style={{ width: 30, height: 30, fontSize: 12 }}>
-              {getInitials(user?.name)}
-            </span>
+            <Avatar user={user} size="sm" />
             <span className="header-profile-name">
               {user?.name?.split(" ")[0] || "Account"}
             </span>

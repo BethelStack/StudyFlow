@@ -24,6 +24,18 @@ function readStoredUser() {
   }
 }
 
+function persistUser(nextUser) {
+  try {
+    if (nextUser) {
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(nextUser));
+    } else {
+      localStorage.removeItem(USER_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY));
   const [user, setUser] = useState(() => readStoredUser());
@@ -55,7 +67,7 @@ export function AuthProvider({ children }) {
       const { data } = await authApi.me();
       if (data?.user) {
         setUser(data.user);
-        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(data.user));
+        persistUser(data.user);
         return data.user;
       }
       return null;
@@ -80,7 +92,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const { data } = await authApi.login({ email, password });
     localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(data.user));
+    persistUser(data.user);
     setToken(data.token);
     setUser(data.user);
     return data;
@@ -96,6 +108,11 @@ export function AuthProvider({ children }) {
     }
   }, [login]);
 
+  const updateUser = useCallback((nextUser) => {
+    setUser(nextUser);
+    persistUser(nextUser);
+  }, []);
+
   const logout = useCallback(() => {
     clearSession();
   }, [clearSession]);
@@ -110,8 +127,9 @@ export function AuthProvider({ children }) {
       register,
       logout,
       refreshUser,
+      updateUser,
     }),
-    [user, token, loading, login, register, logout, refreshUser],
+    [user, token, loading, login, register, logout, refreshUser, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

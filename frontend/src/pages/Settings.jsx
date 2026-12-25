@@ -1,35 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   CalendarDays,
+  Camera,
   CheckCircle2,
   Clock,
   ListTodo,
   LogOut,
   Mail,
   Timer,
+  Trash2,
+  Upload,
   User,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { tasksApi } from "../services/api";
+import { useToast } from "../context/ToastContext";
+import { authApi, getErrorMessage, tasksApi } from "../services/api";
+import { compressAvatarFile } from "../utils/image";
+import Avatar from "../components/Avatar";
 import "../styles/Settings.css";
 
-function getInitials(name) {
-  if (!name) return "S";
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || "")
-    .join("");
-}
-
 function Settings() {
-  const { user, refreshUser, logout } = useAuth();
+  const { user, refreshUser, updateUser, logout } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
 
+  const fileInputRef = useRef(null);
   const [stats, setStats] = useState(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     refreshUser();
@@ -46,6 +45,51 @@ function Settings() {
         year: "numeric",
       })
     : "—";
+
+  const openFilePicker = () => {
+    if (!uploading) {
+      fileInputRef.current?.click();
+    }
+  };
+
+  const handleFileChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+      setUploading(true);
+      const compressed = await compressAvatarFile(file);
+      const { data } = await authApi.updateProfile({ avatar_url: compressed });
+      if (data?.user) {
+        updateUser(data.user);
+      }
+      toast.success("Profile picture updated!");
+    } catch (err) {
+      toast.error(
+        err?.response
+          ? getErrorMessage(err, "Could not update profile picture.")
+          : err.message || "Could not process image.",
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    try {
+      setUploading(true);
+      const { data } = await authApi.updateProfile({ avatar_url: null });
+      if (data?.user) {
+        updateUser(data.user);
+      }
+      toast.success("Profile picture removed.");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not remove profile picture."));
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -66,10 +110,63 @@ function Settings() {
       <div className="settings-grid">
         <section className="card settings-card">
           <div className="profile-hero">
-            <div className="avatar avatar-lg">{getInitials(user?.name)}</div>
-            <div>
+            <div className="profile-avatar-wrap">
+              <Avatar user={user} size="lg" />
+              <button
+                type="button"
+                className="profile-avatar-overlay"
+                onClick={openFilePicker}
+                disabled={uploading}
+                aria-label="Upload profile picture"
+                title="Change profile picture"
+              >
+                <Camera size={13} />
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={handleFileChange}
+                hidden
+              />
+            </div>
+
+            <div className="profile-hero-info">
               <h2>{user?.name || "Student"}</h2>
               <p>{user?.email || ""}</p>
+
+              <div className="profile-photo-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={openFilePicker}
+                  disabled={uploading}
+                >
+                  <Upload size={13} />
+                  <span>
+                    {uploading
+                      ? "Saving..."
+                      : user?.avatar_url
+                        ? "Change photo"
+                        : "Add photo"}
+                  </span>
+                </button>
+
+                {user?.avatar_url && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={handleRemoveAvatar}
+                    disabled={uploading}
+                  >
+                    <Trash2 size={13} />
+                    <span>Remove</span>
+                  </button>
+                )}
+              </div>
+              <div className="profile-photo-hint">
+                Optional · PNG, JPG, WebP, or GIF (max 5 MB)
+              </div>
             </div>
           </div>
 

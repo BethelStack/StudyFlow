@@ -11,16 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useNotifications } from "../context/NotificationsContext";
-
-function getInitials(name) {
-  if (!name) return "S";
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || "")
-    .join("");
-}
+import Avatar from "./Avatar";
 
 function Sidebar({ isOpen, onClose }) {
   const { user, logout } = useAuth();
@@ -109,7 +100,7 @@ function Sidebar({ isOpen, onClose }) {
         <div className="sidebar-footer">
           {user && (
             <div className="sidebar-user">
-              <div className="avatar">{getInitials(user.name)}</div>
+              <Avatar user={user} />
               <div className="sidebar-user-meta">
                 <div className="sidebar-user-name">{user.name}</div>
                 <div className="sidebar-user-email">{user.email}</div>
