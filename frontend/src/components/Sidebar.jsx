@@ -21,7 +21,7 @@ function Sidebar({ isOpen, onClose }) {
   const handleLogout = () => {
     logout();
     onClose?.();
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   };
 
   const navItems = [

@@ -1,21 +1,86 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowRight,
-  Bell,
   BookOpen,
   CalendarDays,
-  Check,
-  CheckCircle2,
   CheckSquare,
-  Sparkles,
+  ChevronRight,
   Timer,
 } from "lucide-react";
 import "../styles/Landing.css";
 
+const POPULAR_SPACES = [
+  { label: "University coursework", to: "/register" },
+  { label: "Self-paced learning", to: "/register" },
+  { label: "Semester goals", to: "/register" },
+  { label: "Daily life routines", to: "/register" },
+  { label: "Personal projects", to: "/register" },
+  { label: "Focus Studio timer", to: "/register" },
+  { label: "Study Calendar", to: "/register" },
+  { label: "Smart reminders", to: "/register" },
+];
+
+const GOALS = [
+  {
+    key: "deadlines",
+    label: "Stay ahead of deadlines",
+    subtitle:
+      "Track exams, assignments, priorities, and recurring study habits in one quiet workspace.",
+  },
+  {
+    key: "focus",
+    label: "Run focus sessions",
+    subtitle:
+      "Step into fullscreen Pomodoro Focus Studio to study deeply without tabs, noise, or distractions.",
+  },
+  {
+    key: "habits",
+    label: "Build study habits",
+    subtitle:
+      "Auto-schedule daily, weekly, and monthly tasks so consistent routines happen effortlessly.",
+  },
+  {
+    key: "exams",
+    label: "Ace your exams",
+    subtitle:
+      "See every upcoming test on your monthly calendar and receive gentle reminders before due dates.",
+  },
+  {
+    key: "balance",
+    label: "Balance life & school",
+    subtitle:
+      "Keep classes, personal goals, and daily life organized side by side with total clarity.",
+  },
+];
+
 function Landing() {
+  const navigate = useNavigate();
+  const [selectedGoalKey, setSelectedGoalKey] = useState("deadlines");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("");
+
+  const activeGoal =
+    GOALS.find((item) => item.key === selectedGoalKey) || GOALS[0];
+
+  const handleExplorerChange = (event) => {
+    if (event.target.value) {
+      navigate("/register");
+    }
+  };
+
+  const handleQuickStart = (event) => {
+    event.preventDefault();
+    const trimmed = email.trim();
+    if (trimmed) {
+      navigate(`/register?email=${encodeURIComponent(trimmed)}`);
+    } else {
+      navigate("/register");
+    }
+  };
+
   return (
     <div className="landing-page">
-      {/* Top Navigation */}
+      {/* Crisp White Navbar */}
       <header className="landing-nav">
         <div className="landing-nav-inner">
           <Link to="/" className="landing-brand">
@@ -25,175 +90,137 @@ function Landing() {
             <span>StudyFlow</span>
           </Link>
 
-          <nav className="landing-nav-links" aria-label="Landing navigation">
+          <nav className="landing-nav-links" aria-label="Primary">
             <a href="#features" className="landing-nav-link">
               Features
             </a>
             <a href="#how-it-works" className="landing-nav-link">
               How it works
             </a>
+            <Link to="/register" className="landing-nav-link">
+              Focus Studio
+            </Link>
           </nav>
 
           <div className="landing-nav-actions">
-            <Link to="/login" className="btn btn-ghost btn-sm">
-              Sign in
+            <Link to="/login" className="btn btn-nav-login">
+              Log In
             </Link>
-            <Link to="/register" className="btn btn-primary btn-sm">
-              Get started
+            <Link to="/register" className="btn btn-gold">
+              Sign Up
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="landing-hero">
-        <div className="landing-hero-copy fade-in">
-          <div className="landing-pill">
-            <Sparkles size={13} />
-            <span>A calmer workspace for students</span>
+      {/* Full-Bleed Editorial Hero */}
+      <section className="landing-hero-band">
+        <img
+          src="/hero-student.jpg"
+          alt="Focused student studying at a library desk"
+          className="landing-hero-bg"
+        />
+        <div className="landing-hero-overlay" aria-hidden="true" />
+
+        <div className="landing-hero-inner">
+          <div className="landing-hero-copy fade-in">
+            <h1 className="landing-hero-title">
+              Make studying calm.
+              <br />
+              Finish with confidence.
+            </h1>
+
+            <p className="landing-hero-subtitle">{activeGoal.subtitle}</p>
+
+            <div className="landing-hero-explorer">
+              <label htmlFor="hero-goal-select" className="landing-explorer-label">
+                Explore StudyFlow
+              </label>
+              <select
+                id="hero-goal-select"
+                className="landing-explorer-select"
+                defaultValue=""
+                onChange={handleExplorerChange}
+              >
+                <option value="" disabled>
+                  What would you like to organize?
+                </option>
+                <option value="university">University classes &amp; labs</option>
+                <option value="exams">Upcoming exams &amp; revisions</option>
+                <option value="focus">Deep focus Pomodoro sessions</option>
+                <option value="goals">Semester goals &amp; habits</option>
+              </select>
+            </div>
           </div>
 
-          <h1 className="landing-hero-title">
-            Organize your semester.{" "}
-            <span className="landing-hero-accent">Find your flow.</span>
-          </h1>
-
-          <p className="landing-hero-subtitle">
-            Plan coursework, run distraction-free Pomodoro focus sessions, track
-            monthly deadlines, and get timely reminders — all in one quiet,
-            beautifully designed space.
-          </p>
-
-          <div className="landing-hero-actions">
-            <Link to="/register" className="btn btn-primary landing-cta-btn">
-              <span>Get started free</span>
-              <ArrowRight size={17} />
-            </Link>
-            <Link to="/login" className="btn btn-secondary landing-cta-btn">
-              Sign in
-            </Link>
-          </div>
-
-          <div className="landing-trust-row">
-            <span className="landing-trust-item">
-              <CheckCircle2 size={15} color="var(--primary)" />
-              Free for students
-            </span>
-            <span className="landing-trust-item">
-              <CheckCircle2 size={15} color="var(--primary)" />
-              Focus timer built in
-            </span>
-            <span className="landing-trust-item">
-              <CheckCircle2 size={15} color="var(--primary)" />
-              Smart recurring tasks
-            </span>
-          </div>
+          <aside className="hero-spaces-card fade-in" aria-label="Popular spaces">
+            <div className="hero-spaces-title">What you can organize</div>
+            <div className="hero-spaces-list">
+              {POPULAR_SPACES.map((item) => (
+                <Link key={item.label} to={item.to} className="hero-space-link">
+                  <span>{item.label}</span>
+                  <ChevronRight size={15} />
+                </Link>
+              ))}
+            </div>
+          </aside>
         </div>
 
-        {/* Visual Product Preview */}
-        <div className="landing-preview-wrap fade-in" aria-hidden="true">
-          <div className="preview-window">
-            <div className="preview-topbar">
-              <span className="preview-dot" />
-              <span className="preview-dot" />
-              <span className="preview-dot" />
-            </div>
-
-            <div className="preview-body">
-              <div className="preview-hero-card">
-                <div>
-                  <div className="preview-hero-label">Today&apos;s workspace</div>
-                  <div className="preview-hero-heading">Stay steady &amp; focused</div>
-                  <div className="preview-hero-sub">3 sessions completed today</div>
-                </div>
-                <div className="preview-ring">
-                  <div className="preview-ring-inner tabular">78%</div>
-                </div>
-              </div>
-
-              <div className="preview-mini-grid">
-                <div className="preview-mini-card">
-                  <span className="preview-mini-title">
-                    <Timer size={13} color="var(--primary)" />
-                    Focus Studio
-                  </span>
-                  <span className="preview-mini-clock tabular">25:00</span>
-                  <span className="preview-mini-sub">Deep focus ready</span>
-                </div>
-
-                <div className="preview-mini-card">
-                  <span className="preview-mini-title">
-                    <CalendarDays size={13} color="#3A6085" />
-                    Deadlines
-                  </span>
-                  <span className="preview-mini-clock tabular" style={{ color: "#3A6085" }}>
-                    Dec 29
-                  </span>
-                  <span className="preview-mini-sub">Next exam review</span>
-                </div>
-              </div>
-
-              <div className="preview-task-list">
-                <div className="preview-task-row">
-                  <span className="preview-check done">
-                    <Check size={10} strokeWidth={3} />
-                  </span>
-                  <span className="preview-task-done">Summarize lecture notes</span>
-                  <span
-                    className="preview-task-tag"
-                    style={{ backgroundColor: "#E6F0EC", color: "#2F6F5E" }}
-                  >
-                    Learning
-                  </span>
-                </div>
-
-                <div className="preview-task-row">
-                  <span className="preview-check" />
-                  <span>Computer networks lab report</span>
-                  <span
-                    className="preview-task-tag"
-                    style={{ backgroundColor: "#FBEAE9", color: "#B83B36" }}
-                  >
-                    High
-                  </span>
-                </div>
-
-                <div className="preview-task-row">
-                  <span className="preview-check" />
-                  <span>Weekly study goal review</span>
-                  <span
-                    className="preview-task-tag"
-                    style={{ backgroundColor: "#F4ECF1", color: "#7B4B6A" }}
-                  >
-                    Goals
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="preview-float-badge">
-            <span className="preview-float-icon">
-              <Bell size={16} />
-            </span>
-            <div>
-              <div className="preview-float-title">Smart reminder</div>
-              <div className="preview-float-sub">Lab report due tomorrow</div>
-            </div>
-          </div>
+        <div className="hero-goals-strip" role="tablist" aria-label="Study goals">
+          {GOALS.map((goal) => (
+            <button
+              key={goal.key}
+              type="button"
+              role="tab"
+              aria-selected={selectedGoalKey === goal.key}
+              className={`hero-goal-pill ${selectedGoalKey === goal.key ? "active" : ""}`}
+              onClick={() => setSelectedGoalKey(goal.key)}
+            >
+              {goal.label}
+            </button>
+          ))}
         </div>
       </section>
 
-      {/* Features Section */}
+      {/* Slim Quick-Signup Strip */}
+      <section className="quick-signup-bar" aria-label="Quick account creation">
+        <form className="quick-signup-form" onSubmit={handleQuickStart}>
+          <input
+            type="email"
+            className="quick-input"
+            placeholder="Email address"
+            aria-label="Email address"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+          <select
+            className="quick-select"
+            aria-label="What best describes you"
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+          >
+            <option value="">What best describes you?</option>
+            <option value="university">University student</option>
+            <option value="highschool">High school student</option>
+            <option value="selflearner">Self-learner</option>
+            <option value="researcher">Graduate / researcher</option>
+          </select>
+          <button type="submit" className="btn btn-gold quick-submit">
+            Create an account
+          </button>
+        </form>
+      </section>
+
+      {/* Features */}
       <section id="features" className="landing-section">
         <div className="landing-section-header">
-          <div className="landing-eyebrow">Everything you need</div>
+          <div className="landing-eyebrow">Built for students</div>
           <h2 className="landing-section-title">
-            Designed to keep studying simple
+            Everything you need to stay in flow
           </h2>
           <p className="landing-section-sub">
-            No noisy dashboards or cluttered menus — just the essential tools
-            that help you plan clearly and finish what matters.
+            Simple, calm tools designed around how students actually plan their
+            weeks and prepare for exams.
           </p>
         </div>
 
@@ -208,8 +235,7 @@ function Landing() {
             <h3>Smart Task Board</h3>
             <p>
               Organize tasks across University, Learning, Goals, Daily Life, and
-              Personal. Filter by priority, track status, and auto-schedule
-              recurring routines.
+              Personal with priorities, filters, and recurring schedules.
             </p>
           </article>
 
@@ -220,11 +246,10 @@ function Landing() {
             >
               <Timer size={22} />
             </span>
-            <h3>Distraction-Free Focus</h3>
+            <h3>Fullscreen Focus Studio</h3>
             <p>
-              Step into fullscreen Focus Studio with a built-in Pomodoro timer,
-              break intervals, task pairing, and a gentle chime when your
-              session ends.
+              Block out distractions with a serene Pomodoro timer, short and
+              long breaks, task pairing, and a gentle chime when time is up.
             </p>
           </article>
 
@@ -237,63 +262,48 @@ function Landing() {
             </span>
             <h3>Calendar &amp; Reminders</h3>
             <p>
-              Visualize every deadline across the month, plan unscheduled work,
-              and receive automatic in-app reminder notifications right on time.
+              Map deadlines across the month and receive automatic in-app
+              reminders before anything slips through the cracks.
             </p>
           </article>
         </div>
       </section>
 
-      {/* How It Works Section */}
-      <section id="how-it-works" className="landing-section">
+      {/* How It Works */}
+      <section id="how-it-works" className="landing-section" style={{ paddingTop: 12 }}>
         <div className="landing-section-header">
           <div className="landing-eyebrow">How it works</div>
           <h2 className="landing-section-title">
-            From scattered deadlines to steady rhythm
+            Three quiet steps to a calmer semester
           </h2>
         </div>
 
         <div className="steps-grid">
           <div className="step-card">
             <span className="step-num tabular">01</span>
-            <h3>Add your priorities</h3>
+            <h3>Capture your week</h3>
             <p>
-              Capture assignments, study goals, and recurring habits with clear
-              due dates and optional reminder alerts.
+              Add coursework, goals, and optional reminders in seconds with our
+              clean task composer.
             </p>
           </div>
-
           <div className="step-card">
             <span className="step-num tabular">02</span>
-            <h3>Start Focus Studio</h3>
+            <h3>Focus deeply</h3>
             <p>
-              Hide the noise and enter fullscreen Pomodoro mode to study with
-              calm, undivided attention.
+              Launch fullscreen Focus Studio from your dashboard to study one
+              task at a time.
             </p>
           </div>
-
           <div className="step-card">
             <span className="step-num tabular">03</span>
-            <h3>Track your progress</h3>
+            <h3>Track real progress</h3>
             <p>
-              Check off tasks, watch your completion ring climb, and stay ahead
-              of every week with confidence.
+              Watch your completion ring climb and keep upcoming exams clearly
+              visible on your calendar.
             </p>
           </div>
         </div>
-      </section>
-
-      {/* Final Call to Action */}
-      <section className="landing-cta-banner">
-        <h2>Ready for a calmer way to study?</h2>
-        <p>
-          Create your free StudyFlow account in seconds and organize your next
-          week with clarity.
-        </p>
-        <Link to="/register" className="btn btn-hero-primary landing-cta-btn">
-          <span>Create your free account</span>
-          <ArrowRight size={17} />
-        </Link>
       </section>
 
       {/* Footer */}
@@ -310,8 +320,8 @@ function Landing() {
           </Link>
 
           <div className="landing-footer-links">
-            <Link to="/login">Sign in</Link>
-            <Link to="/register">Create account</Link>
+            <Link to="/login">Log In</Link>
+            <Link to="/register">Sign Up</Link>
           </div>
         </div>
       </footer>

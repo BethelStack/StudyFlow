@@ -37,7 +37,7 @@ function Header({ onMenuClick }) {
   const handleLogout = () => {
     setMenuOpen(false);
     logout();
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   };
 
   return (
