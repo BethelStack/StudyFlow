@@ -149,6 +149,7 @@ function Dashboard() {
       color: "#3A6085",
       bg: "#EBF1F6",
       to: "/tasks",
+      alwaysShow: true,
     },
     {
       label: "Pending",
@@ -182,7 +183,7 @@ function Dashboard() {
       bg: "#FBEAE9",
       to: "/tasks?sort=deadline",
     },
-  ];
+  ].filter((item) => item.alwaysShow || item.value > 0);
 
   const completionPct = Number(stats?.completionPercentage ?? 0);
 

@@ -224,47 +224,53 @@ function Settings() {
               </span>
             </div>
 
-            <div className="info-row">
-              <span className="info-row-label">
-                <Clock size={15} />
-                Pending
-              </span>
-              <span className="info-row-value tabular">
-                {stats ? stats.pendingTasks : "—"}
-              </span>
-            </div>
+            {stats && stats.pendingTasks > 0 && (
+              <div className="info-row">
+                <span className="info-row-label">
+                  <Clock size={15} />
+                  Pending
+                </span>
+                <span className="info-row-value tabular">
+                  {stats.pendingTasks}
+                </span>
+              </div>
+            )}
 
-            <div className="info-row">
-              <span className="info-row-label">
-                <Timer size={15} />
-                In progress
-              </span>
-              <span className="info-row-value tabular">
-                {stats ? stats.inProgressTasks : "—"}
-              </span>
-            </div>
+            {stats && stats.inProgressTasks > 0 && (
+              <div className="info-row">
+                <span className="info-row-label">
+                  <Timer size={15} />
+                  In progress
+                </span>
+                <span className="info-row-value tabular">
+                  {stats.inProgressTasks}
+                </span>
+              </div>
+            )}
 
-            <div className="info-row">
-              <span className="info-row-label">
-                <CheckCircle2 size={15} />
-                Completed
-              </span>
-              <span className="info-row-value tabular">
-                {stats
-                  ? `${stats.completedTasks} (${Number(stats.completionPercentage).toFixed(0)}%)`
-                  : "—"}
-              </span>
-            </div>
+            {stats && stats.completedTasks > 0 && (
+              <div className="info-row">
+                <span className="info-row-label">
+                  <CheckCircle2 size={15} />
+                  Completed
+                </span>
+                <span className="info-row-value tabular">
+                  {`${stats.completedTasks} (${Number(stats.completionPercentage).toFixed(0)}%)`}
+                </span>
+              </div>
+            )}
 
-            <div className="info-row">
-              <span className="info-row-label">
-                <AlertCircle size={15} />
-                Overdue
-              </span>
-              <span className="info-row-value tabular">
-                {stats ? stats.overdueTasks : "—"}
-              </span>
-            </div>
+            {stats && stats.overdueTasks > 0 && (
+              <div className="info-row">
+                <span className="info-row-label">
+                  <AlertCircle size={15} />
+                  Overdue
+                </span>
+                <span className="info-row-value tabular">
+                  {stats.overdueTasks}
+                </span>
+              </div>
+            )}
           </div>
         </section>
       </div>
