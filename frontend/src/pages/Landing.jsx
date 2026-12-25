@@ -1,83 +1,14 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
+  ArrowRight,
   BookOpen,
   CalendarDays,
   CheckSquare,
-  ChevronRight,
   Timer,
 } from "lucide-react";
 import "../styles/Landing.css";
 
-const POPULAR_SPACES = [
-  { label: "University coursework", to: "/register" },
-  { label: "Self-paced learning", to: "/register" },
-  { label: "Semester goals", to: "/register" },
-  { label: "Daily life routines", to: "/register" },
-  { label: "Personal projects", to: "/register" },
-  { label: "Focus Studio timer", to: "/register" },
-  { label: "Study Calendar", to: "/register" },
-  { label: "Smart reminders", to: "/register" },
-];
-
-const GOALS = [
-  {
-    key: "deadlines",
-    label: "Stay ahead of deadlines",
-    subtitle:
-      "Track exams, assignments, priorities, and recurring study habits in one quiet workspace.",
-  },
-  {
-    key: "focus",
-    label: "Run focus sessions",
-    subtitle:
-      "Step into fullscreen Pomodoro Focus Studio to study deeply without tabs, noise, or distractions.",
-  },
-  {
-    key: "habits",
-    label: "Build study habits",
-    subtitle:
-      "Auto-schedule daily, weekly, and monthly tasks so consistent routines happen effortlessly.",
-  },
-  {
-    key: "exams",
-    label: "Ace your exams",
-    subtitle:
-      "See every upcoming test on your monthly calendar and receive gentle reminders before due dates.",
-  },
-  {
-    key: "balance",
-    label: "Balance life & school",
-    subtitle:
-      "Keep classes, personal goals, and daily life organized side by side with total clarity.",
-  },
-];
-
 function Landing() {
-  const navigate = useNavigate();
-  const [selectedGoalKey, setSelectedGoalKey] = useState("deadlines");
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState("");
-
-  const activeGoal =
-    GOALS.find((item) => item.key === selectedGoalKey) || GOALS[0];
-
-  const handleExplorerChange = (event) => {
-    if (event.target.value) {
-      navigate("/register");
-    }
-  };
-
-  const handleQuickStart = (event) => {
-    event.preventDefault();
-    const trimmed = email.trim();
-    if (trimmed) {
-      navigate(`/register?email=${encodeURIComponent(trimmed)}`);
-    } else {
-      navigate("/register");
-    }
-  };
-
   return (
     <div className="landing-page">
       {/* Crisp White Navbar */}
@@ -113,7 +44,7 @@ function Landing() {
         </div>
       </header>
 
-      {/* Full-Bleed Editorial Hero */}
+      {/* Clean Full-Bleed Editorial Hero */}
       <section className="landing-hero-band">
         <img
           src="/hero-student.jpg"
@@ -130,85 +61,22 @@ function Landing() {
               Finish with confidence.
             </h1>
 
-            <p className="landing-hero-subtitle">{activeGoal.subtitle}</p>
+            <p className="landing-hero-subtitle">
+              Track exams, assignments, priorities, and recurring study habits
+              in one quiet workspace built for focused students.
+            </p>
 
-            <div className="landing-hero-explorer">
-              <label htmlFor="hero-goal-select" className="landing-explorer-label">
-                Explore StudyFlow
-              </label>
-              <select
-                id="hero-goal-select"
-                className="landing-explorer-select"
-                defaultValue=""
-                onChange={handleExplorerChange}
-              >
-                <option value="" disabled>
-                  What would you like to organize?
-                </option>
-                <option value="university">University classes &amp; labs</option>
-                <option value="exams">Upcoming exams &amp; revisions</option>
-                <option value="focus">Deep focus Pomodoro sessions</option>
-                <option value="goals">Semester goals &amp; habits</option>
-              </select>
+            <div className="landing-hero-actions">
+              <Link to="/register" className="btn btn-gold landing-hero-cta">
+                <span>Get started free</span>
+                <ArrowRight size={17} />
+              </Link>
+              <Link to="/login" className="btn landing-hero-secondary">
+                Log In
+              </Link>
             </div>
           </div>
-
-          <aside className="hero-spaces-card fade-in" aria-label="Popular spaces">
-            <div className="hero-spaces-title">What you can organize</div>
-            <div className="hero-spaces-list">
-              {POPULAR_SPACES.map((item) => (
-                <Link key={item.label} to={item.to} className="hero-space-link">
-                  <span>{item.label}</span>
-                  <ChevronRight size={15} />
-                </Link>
-              ))}
-            </div>
-          </aside>
         </div>
-
-        <div className="hero-goals-strip" role="tablist" aria-label="Study goals">
-          {GOALS.map((goal) => (
-            <button
-              key={goal.key}
-              type="button"
-              role="tab"
-              aria-selected={selectedGoalKey === goal.key}
-              className={`hero-goal-pill ${selectedGoalKey === goal.key ? "active" : ""}`}
-              onClick={() => setSelectedGoalKey(goal.key)}
-            >
-              {goal.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Slim Quick-Signup Strip */}
-      <section className="quick-signup-bar" aria-label="Quick account creation">
-        <form className="quick-signup-form" onSubmit={handleQuickStart}>
-          <input
-            type="email"
-            className="quick-input"
-            placeholder="Email address"
-            aria-label="Email address"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-          <select
-            className="quick-select"
-            aria-label="What best describes you"
-            value={role}
-            onChange={(event) => setRole(event.target.value)}
-          >
-            <option value="">What best describes you?</option>
-            <option value="university">University student</option>
-            <option value="highschool">High school student</option>
-            <option value="selflearner">Self-learner</option>
-            <option value="researcher">Graduate / researcher</option>
-          </select>
-          <button type="submit" className="btn btn-gold quick-submit">
-            Create an account
-          </button>
-        </form>
       </section>
 
       {/* Features */}

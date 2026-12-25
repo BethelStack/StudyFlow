@@ -103,15 +103,14 @@
   transform: translateY(-1px);
 }
 
-/* Full-Bleed Atmospheric Photography Hero */
+/* Clean Full-Bleed Photography Hero */
 .landing-hero-band {
   position: relative;
   min-height: 540px;
   background-color: #0e2c26;
   overflow: hidden;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
 }
 
 .landing-hero-bg {
@@ -120,7 +119,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 25%;
+  object-position: center 22%;
 }
 
 .landing-hero-overlay {
@@ -128,10 +127,10 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(9, 34, 29, 0.92) 0%,
-    rgba(13, 46, 39, 0.78) 42%,
-    rgba(13, 46, 39, 0.34) 76%,
-    rgba(9, 34, 29, 0.42) 100%
+    rgba(9, 34, 29, 0.9) 0%,
+    rgba(13, 46, 39, 0.72) 42%,
+    rgba(13, 46, 39, 0.18) 76%,
+    rgba(9, 34, 29, 0.12) 100%
   );
 }
 
@@ -141,11 +140,7 @@
   max-width: 1240px;
   width: 100%;
   margin: 0 auto;
-  padding: 62px 24px 36px;
-  display: grid;
-  grid-template-columns: 1.15fr 0.75fr;
-  gap: 44px;
-  align-items: center;
+  padding: 72px 24px;
 }
 
 .landing-hero-copy {
@@ -153,163 +148,44 @@
 }
 
 .landing-hero-title {
-  font-size: clamp(36px, 4.6vw, 54px);
+  font-size: clamp(38px, 4.8vw, 56px);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.09;
   letter-spacing: -0.03em;
   color: #ffffff;
 }
 
 .landing-hero-subtitle {
   margin-top: 18px;
-  font-size: 16.5px;
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.62;
   color: rgba(246, 250, 248, 0.9);
-  max-width: 470px;
+  max-width: 480px;
 }
 
-.landing-hero-explorer {
-  margin-top: 26px;
-  max-width: 360px;
-}
-
-.landing-explorer-label {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
-  margin-bottom: 8px;
-}
-
-.landing-explorer-select {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background-color: #ffffff;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-}
-
-/* Floating Right Card (Popular Spaces) */
-.hero-spaces-card {
-  justify-self: end;
-  width: 100%;
-  max-width: 330px;
-  background-color: #ffffff;
-  border-radius: 14px;
-  padding: 20px 0 10px;
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
-}
-
-.hero-spaces-title {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--text);
-  padding: 0 20px 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-.hero-spaces-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.hero-space-link {
+.landing-hero-actions {
+  margin-top: 30px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 11px 20px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--primary);
-  border-bottom: 1px solid #f1ede4;
-  transition: background-color 0.14s ease, padding-left 0.14s ease;
-}
-
-.hero-space-link:last-child {
-  border-bottom: none;
-}
-
-.hero-space-link:hover {
-  background-color: var(--primary-soft);
-  padding-left: 24px;
-}
-
-/* Goal Pills Strip inside Bottom of Hero */
-.hero-goals-strip {
-  position: relative;
-  z-index: 2;
-  max-width: 1240px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 0 24px 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.hero-goal-pill {
-  padding: 7px 16px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  background-color: rgba(12, 39, 33, 0.56);
-  backdrop-filter: blur(6px);
+.landing-hero-cta {
+  padding: 12px 22px;
+  font-size: 14.5px;
+}
+
+.landing-hero-secondary {
+  padding: 12px 22px;
+  font-size: 14.5px;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 600;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.hero-goal-pill:hover {
-  background-color: rgba(255, 255, 255, 0.18);
-}
-
-.hero-goal-pill.active {
-  background-color: #ffffff;
-  color: #14362e;
-  border-color: #ffffff;
-}
-
-/* Slim Dark Quick-Signup Bar */
-.quick-signup-bar {
-  background-color: #182220;
-  padding: 18px 24px;
-}
-
-.quick-signup-form {
-  max-width: 820px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr auto;
-  gap: 12px;
-  align-items: center;
-}
-
-.quick-input,
-.quick-select {
-  width: 100%;
-  padding: 11px 14px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background-color: #ffffff;
-  color: var(--text);
-  font-size: 13.5px;
-}
-
-.quick-input::placeholder {
-  color: var(--text-muted);
-}
-
-.quick-submit {
-  padding: 11px 22px;
-  white-space: nowrap;
+.landing-hero-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.22);
 }
 
 /* Below-the-fold Features Section */
@@ -465,19 +341,12 @@
     display: none;
   }
 
+  .landing-hero-band {
+    min-height: 460px;
+  }
+
   .landing-hero-inner {
-    grid-template-columns: 1fr;
-    padding: 44px 20px 28px;
-    gap: 28px;
-  }
-
-  .hero-spaces-card {
-    justify-self: start;
-    max-width: 100%;
-  }
-
-  .quick-signup-form {
-    grid-template-columns: 1fr;
+    padding: 56px 20px;
   }
 
   .features-grid,
