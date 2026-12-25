@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, Repeat, X } from "lucide-react";
+import { AlertCircle, Bell, Repeat, X } from "lucide-react";
 import {
   RECURRENCE_INTERVALS,
   TASK_CATEGORIES,
   TASK_PRIORITIES,
   TASK_STATUSES,
 } from "../utils/constants";
-import { normalizeDateKey } from "../utils/date";
+import {
+  normalizeDateKey,
+  toDateTimeLocalValue,
+  toReminderIso,
+} from "../utils/date";
 import { getErrorMessage, tasksApi } from "../services/api";
 import "./Modal.css";
 
@@ -19,6 +23,7 @@ function buildInitialForm(task, defaultDueDate) {
       priority: task.priority || "medium",
       status: task.status || "pending",
       due_date: normalizeDateKey(task.due_date),
+      reminder_at: toDateTimeLocalValue(task.reminder_at),
       is_recurring: Boolean(task.is_recurring),
       recurrence_interval: task.recurrence_interval || "weekly",
     };
@@ -31,6 +36,7 @@ function buildInitialForm(task, defaultDueDate) {
     priority: "medium",
     status: "pending",
     due_date: defaultDueDate || "",
+    reminder_at: "",
     is_recurring: false,
     recurrence_interval: "weekly",
   };
@@ -93,6 +99,7 @@ function TaskModal({ isOpen, onClose, task = null, defaultDueDate = "", onSaved 
       priority: form.priority,
       status: form.status,
       due_date: form.due_date || null,
+      reminder_at: form.reminder_at ? toReminderIso(form.reminder_at) : null,
       is_recurring: Boolean(form.is_recurring),
       recurrence_interval: form.is_recurring ? form.recurrence_interval : null,
     };
@@ -232,17 +239,65 @@ function TaskModal({ isOpen, onClose, task = null, defaultDueDate = "", onSaved 
               </div>
             </div>
 
-            <div className="form-field">
-              <label htmlFor="task-due-date" className="form-label">
-                Due date {form.is_recurring ? "*" : "(optional)"}
-              </label>
-              <input
-                id="task-due-date"
-                type="date"
-                className="form-input"
-                value={form.due_date}
-                onChange={(event) => updateField("due_date", event.target.value)}
-              />
+            <div className="modal-grid-2">
+              <div className="form-field">
+                <label htmlFor="task-due-date" className="form-label">
+                  Due date {form.is_recurring ? "*" : "(optional)"}
+                </label>
+                <input
+                  id="task-due-date"
+                  type="date"
+                  className="form-input"
+                  value={form.due_date}
+                  onChange={(event) => updateField("due_date", event.target.value)}
+                />
+              </div>
+
+              <div className="form-field">
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <label
+                    htmlFor="task-reminder-at"
+                    className="form-label"
+                    style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                  >
+                    <Bell size={13} />
+                    <span>Reminder (optional)</span>
+                  </label>
+                  {form.reminder_at && (
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      style={{
+                        border: "none",
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                        padding: "1px 6px",
+                        borderRadius: 6,
+                      }}
+                      onClick={() => updateField("reminder_at", "")}
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+                <input
+                  id="task-reminder-at"
+                  type="datetime-local"
+                  className="form-input"
+                  value={form.reminder_at}
+                  onChange={(event) => updateField("reminder_at", event.target.value)}
+                />
+                <span className="form-hint">
+                  StudyFlow sends an in-app notification when this time arrives.
+                </span>
+              </div>
             </div>
 
             <div className="modal-recurrence-box">

@@ -33,8 +33,8 @@ import {
   formatRelativeTime,
   getGreeting,
   isOverdue,
-  normalizeDateKey,
 } from "../utils/date";
+import { buildTaskUpdatePayload } from "../utils/tasks";
 import TaskModal from "../components/TaskModal";
 import "../styles/Dashboard.css";
 
@@ -99,16 +99,10 @@ function Dashboard() {
   const handleCompleteTask = async (task) => {
     try {
       setTogglingId(task.id);
-      const { data } = await tasksApi.update(task.id, {
-        title: task.title,
-        description: task.description || null,
-        category: task.category,
-        priority: task.priority,
-        status: "completed",
-        due_date: normalizeDateKey(task.due_date) || null,
-        is_recurring: Boolean(task.is_recurring),
-        recurrence_interval: task.is_recurring ? task.recurrence_interval : null,
-      });
+      const { data } = await tasksApi.update(
+        task.id,
+        buildTaskUpdatePayload(task, { status: "completed" }),
+      );
 
       if (data?.nextOccurrenceId) {
         toast.success("Completed! Next recurring task has been scheduled.");
@@ -345,6 +339,15 @@ function Dashboard() {
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
                             <Repeat size={12} />
                             {task.recurrence_interval}
+                          </span>
+                        )}
+                        {task.reminder_at && !task.reminder_sent && (
+                          <span
+                            style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+                            title="Reminder scheduled"
+                          >
+                            <Bell size={12} />
+                            Reminder set
                           </span>
                         )}
                       </div>

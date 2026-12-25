@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
+  Bell,
   Calendar,
   Check,
   CheckSquare,
@@ -25,7 +26,12 @@ import {
   getRecurrenceLabel,
   getStatusLabel,
 } from "../utils/constants";
-import { formatDueDate, isOverdue, normalizeDateKey } from "../utils/date";
+import {
+  formatDueDate,
+  formatReminderDateTime,
+  isOverdue,
+} from "../utils/date";
+import { buildTaskUpdatePayload } from "../utils/tasks";
 import TaskModal from "../components/TaskModal";
 import ConfirmModal from "../components/ConfirmModal";
 import "../styles/Tasks.css";
@@ -120,16 +126,10 @@ function Tasks() {
   const handleStatusChange = async (task, nextStatus) => {
     try {
       setUpdatingId(task.id);
-      const { data } = await tasksApi.update(task.id, {
-        title: task.title,
-        description: task.description || null,
-        category: task.category,
-        priority: task.priority,
-        status: nextStatus,
-        due_date: normalizeDateKey(task.due_date) || null,
-        is_recurring: Boolean(task.is_recurring),
-        recurrence_interval: task.is_recurring ? task.recurrence_interval : null,
-      });
+      const { data } = await tasksApi.update(
+        task.id,
+        buildTaskUpdatePayload(task, { status: nextStatus }),
+      );
 
       if (data?.nextOccurrenceId) {
         toast.success("Completed! Next recurring task has been scheduled.");
@@ -388,6 +388,13 @@ function Tasks() {
                         <span className="meta-chip">
                           <Repeat size={12} />
                           {getRecurrenceLabel(task.recurrence_interval)}
+                        </span>
+                      )}
+
+                      {task.reminder_at && (
+                        <span className="meta-chip" title={Boolean(task.reminder_sent) ? "Reminder sent" : "Reminder scheduled"}>
+                          <Bell size={12} />
+                          {formatReminderDateTime(task.reminder_at)}
                         </span>
                       )}
                     </div>

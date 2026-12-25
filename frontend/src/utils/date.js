@@ -133,3 +133,52 @@ export function toDateKey(date) {
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+/**
+ * Convert stored UTC reminder_at (ISO or MySQL DATETIME) into a local datetime-local input value.
+ */
+export function toDateTimeLocalValue(value) {
+  if (!value) return "";
+  const raw = typeof value === "string" ? value.trim() : value;
+  const isoCandidate =
+    typeof raw === "string" && !raw.includes("T")
+      ? `${raw.replace(" ", "T")}Z`
+      : raw;
+  const date = new Date(isoCandidate);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+/**
+ * Convert a local datetime-local input value into a UTC ISO string for the backend API.
+ */
+export function toReminderIso(localValue) {
+  if (!localValue) return null;
+  const date = new Date(localValue);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString();
+}
+
+export function formatReminderDateTime(value) {
+  if (!value) return "";
+  const raw = typeof value === "string" ? value.trim() : value;
+  const isoCandidate =
+    typeof raw === "string" && !raw.includes("T")
+      ? `${raw.replace(" ", "T")}Z`
+      : raw;
+  const date = new Date(isoCandidate);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
