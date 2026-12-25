@@ -5,14 +5,18 @@ import {
   Bell,
   Calendar,
   Check,
+  CheckCircle2,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  ListTodo,
   Pencil,
   Plus,
   Repeat,
   RotateCcw,
   Search,
+  Timer,
   Trash2,
 } from "lucide-react";
 import { useToast } from "../context/ToastContext";
@@ -57,6 +61,7 @@ function Tasks() {
 
   const [searchInput, setSearchInput] = useState(urlSearch);
   const [tasks, setTasks] = useState([]);
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -97,6 +102,15 @@ function Tasks() {
     return () => window.clearTimeout(timeoutId);
   }, [searchInput, urlSearch, updateParam]);
 
+  const loadStats = useCallback(async () => {
+    try {
+      const { data } = await tasksApi.stats();
+      setStats(data);
+    } catch {
+      // Keep previous stats silently
+    }
+  }, []);
+
   const loadTasks = useCallback(async () => {
     try {
       setLoading(true);
@@ -119,7 +133,8 @@ function Tasks() {
 
   useEffect(() => {
     loadTasks();
-  }, [loadTasks]);
+    loadStats();
+  }, [loadTasks, loadStats]);
 
   const hasFilters = Boolean(status || priority || category || sort || urlSearch);
 
@@ -136,7 +151,7 @@ function Tasks() {
       } else {
         toast.success(`Status updated to ${getStatusLabel(nextStatus)}.`);
       }
-      await loadTasks();
+      await Promise.all([loadTasks(), loadStats()]);
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not update task status."));
     } finally {
@@ -151,7 +166,7 @@ function Tasks() {
       await tasksApi.remove(deleteTarget.id);
       toast.success("Task deleted.");
       setDeleteTarget(null);
-      await loadTasks();
+      await Promise.all([loadTasks(), loadStats()]);
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not delete task."));
     } finally {
@@ -170,7 +185,62 @@ function Tasks() {
       toast.success("Task created!");
     }
     loadTasks();
+    loadStats();
   };
+
+  const statCards = [
+    {
+      key: "total",
+      label: "Total tasks",
+      value: stats?.totalTasks ?? 0,
+      icon: ListTodo,
+      color: "#3A6085",
+      bg: "#EBF1F6",
+      active: !status && !sort,
+      onClick: () => updateParam({ status: "", sort: "" }),
+      alwaysShow: true,
+    },
+    {
+      key: "pending",
+      label: "Pending",
+      value: stats?.pendingTasks ?? 0,
+      icon: Clock,
+      color: "#52606D",
+      bg: "#F2EEE5",
+      active: status === "pending",
+      onClick: () => updateParam({ status: "pending" }),
+    },
+    {
+      key: "in-progress",
+      label: "In progress",
+      value: stats?.inProgressTasks ?? 0,
+      icon: Timer,
+      color: "#A86B14",
+      bg: "#FBF3E2",
+      active: status === "in-progress",
+      onClick: () => updateParam({ status: "in-progress" }),
+    },
+    {
+      key: "completed",
+      label: "Completed",
+      value: stats?.completedTasks ?? 0,
+      icon: CheckCircle2,
+      color: "#2F6F5E",
+      bg: "#E6F0EC",
+      active: status === "completed",
+      onClick: () => updateParam({ status: "completed" }),
+    },
+    {
+      key: "overdue",
+      label: "Overdue",
+      value: stats?.overdueTasks ?? 0,
+      icon: AlertCircle,
+      color: "#B83B36",
+      bg: "#FBEAE9",
+      active: false,
+      onClick: () => updateParam({ status: "", sort: "deadline" }),
+    },
+  ].filter((item) => item.alwaysShow || item.value > 0);
 
   return (
     <div className="fade-in">
@@ -194,6 +264,33 @@ function Tasks() {
           <span>New task</span>
         </button>
       </div>
+
+      {stats && (
+        <section className="tasks-stats-grid" aria-label="Task summary">
+          {statCards.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className={`tasks-stat-card ${item.active ? "active" : ""}`}
+                onClick={item.onClick}
+              >
+                <div>
+                  <div className="tasks-stat-label">{item.label}</div>
+                  <div className="tasks-stat-value tabular">{item.value}</div>
+                </div>
+                <span
+                  className="tasks-stat-icon"
+                  style={{ backgroundColor: item.bg, color: item.color }}
+                >
+                  <Icon size={17} />
+                </span>
+              </button>
+            );
+          })}
+        </section>
+      )}
 
       <section className="card tasks-toolbar" aria-label="Task filters">
         <div className="tasks-toolbar-top">
