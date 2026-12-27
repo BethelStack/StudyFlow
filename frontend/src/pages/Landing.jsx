@@ -25,7 +25,7 @@ function Landing() {
             <a href="#features" className="landing-nav-link">
               Features
             </a>
-            <Link to="/register" className="landing-nav-link">
+            <Link to="/focus" className="landing-nav-link">
               Focus Studio
             </Link>
           </nav>

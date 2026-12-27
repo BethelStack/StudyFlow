@@ -239,36 +239,60 @@
 .focus-fullscreen {
   position: fixed;
   inset: 0;
-  z-index: 300;
+  z-index: 900;
   background: radial-gradient(circle at top right, #e6f0ec 0%, var(--bg) 48%, #f3efe6 100%);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
   overflow-y: auto;
 }
 
 .focus-topbar {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 20px 28px;
+  padding: 18px 24px;
+  flex-shrink: 0;
+}
+
+.focus-exit-btn {
+  background-color: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.focus-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 24px 36px;
 }
 
 .focus-card {
+  position: relative;
   width: 100%;
   max-width: 480px;
-  padding: 32px 30px;
+  padding: 32px 30px 24px;
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-md);
   border-radius: 22px;
+}
+
+.focus-card-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.focus-exit-footer {
+  margin-top: 14px;
+  width: 100%;
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 .focus-header-centered {

@@ -6,6 +6,7 @@ import { ProtectedRoute, PublicOnlyRoute } from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 
 const Landing = lazy(() => import("./pages/Landing"));
+const FocusStudio = lazy(() => import("./pages/FocusStudio"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
@@ -47,6 +48,9 @@ function App() {
         <Route path="/" element={<HomeRoute />}>
           <Route index element={<Dashboard />} />
         </Route>
+
+        {/* Focus Studio (accessible signed out or signed in) */}
+        <Route path="/focus" element={<FocusStudio />} />
 
         {/* Public auth pages */}
         <Route

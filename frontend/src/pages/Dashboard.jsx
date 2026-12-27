@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -85,11 +86,13 @@ function Dashboard() {
   };
 
   if (focusOpen) {
-    return (
+    return createPortal(
       <FocusTimer
         activeTasks={activeTasks}
         onExit={() => setFocusOpen(false)}
-      />
+        exitLabel="Back to Dashboard"
+      />,
+      document.body,
     );
   }
 

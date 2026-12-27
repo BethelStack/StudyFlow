@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
+  ArrowLeft,
   Bell,
   BookOpen,
   CalendarDays,
@@ -100,6 +101,11 @@ function Login() {
               <BookOpen size={18} strokeWidth={2.2} />
             </span>
             <span>StudyFlow</span>
+          </Link>
+
+          <Link to="/" className="auth-back-link">
+            <ArrowLeft size={14} />
+            <span>Back to home</span>
           </Link>
 
           <h2>Sign in</h2>

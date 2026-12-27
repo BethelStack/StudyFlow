@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
+  ArrowLeft,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -120,6 +121,11 @@ function Register() {
               <BookOpen size={18} strokeWidth={2.2} />
             </span>
             <span>StudyFlow</span>
+          </Link>
+
+          <Link to="/" className="auth-back-link">
+            <ArrowLeft size={14} />
+            <span>Back to home</span>
           </Link>
 
           <h2>Create account</h2>

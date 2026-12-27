@@ -134,6 +134,21 @@
   box-shadow: var(--shadow-sm);
 }
 
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+  transition: color 0.15s ease;
+}
+
+.auth-back-link:hover {
+  color: var(--primary);
+}
+
 .auth-mobile-brand {
   display: none;
   align-items: center;
