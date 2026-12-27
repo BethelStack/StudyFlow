@@ -36,13 +36,7 @@ function FocusStudioPage() {
     navigate("/", { replace: true });
   };
 
-  return (
-    <FocusTimer
-      activeTasks={activeTasks}
-      onExit={handleExit}
-      exitLabel={isAuthenticated ? "Back to Dashboard" : "Back to Home"}
-    />
-  );
+  return <FocusTimer activeTasks={activeTasks} onExit={handleExit} />;
 }
 
 export default FocusStudioPage;

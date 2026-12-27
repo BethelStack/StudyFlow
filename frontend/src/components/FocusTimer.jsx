@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Pause, Play, RotateCcw, Sparkles, Timer, X } from "lucide-react";
+import { Pause, Play, RotateCcw, Sparkles, Timer, X } from "lucide-react";
 import { useToast } from "../context/ToastContext";
 import { getTodayKey } from "../utils/date";
 
@@ -54,7 +54,7 @@ function formatClock(totalSeconds) {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-function FocusTimer({ activeTasks = [], onExit, exitLabel = "Back to home" }) {
+function FocusTimer({ activeTasks = [], onExit }) {
   const toast = useToast();
   const [modeKey, setModeKey] = useState("focus");
   const mode = useMemo(
@@ -165,15 +165,6 @@ function FocusTimer({ activeTasks = [], onExit, exitLabel = "Back to home" }) {
       aria-label="Focus Studio"
     >
       <div className="focus-topbar">
-        <button
-          type="button"
-          className="btn btn-secondary focus-exit-btn"
-          onClick={onExit}
-        >
-          <ArrowLeft size={16} />
-          <span>{exitLabel}</span>
-        </button>
-
         <span className="focus-sessions-pill tabular">
           <Sparkles size={12} />
           {sessionsToday} {sessionsToday === 1 ? "session" : "sessions"} today
@@ -288,15 +279,6 @@ function FocusTimer({ activeTasks = [], onExit, exitLabel = "Back to home" }) {
               <span>Reset</span>
             </button>
           </div>
-
-          <button
-            type="button"
-            className="btn btn-ghost focus-exit-footer"
-            onClick={onExit}
-          >
-            <ArrowLeft size={14} />
-            <span>Exit Focus Studio</span>
-          </button>
         </div>
       </div>
     </div>

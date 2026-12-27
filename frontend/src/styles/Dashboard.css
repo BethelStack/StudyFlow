@@ -252,15 +252,10 @@
   z-index: 10;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   padding: 18px 24px;
   flex-shrink: 0;
-}
-
-.focus-exit-btn {
-  background-color: var(--surface);
-  box-shadow: var(--shadow-xs);
 }
 
 .focus-stage {
@@ -286,13 +281,6 @@
   position: absolute;
   top: 14px;
   right: 14px;
-}
-
-.focus-exit-footer {
-  margin-top: 14px;
-  width: 100%;
-  font-size: 13px;
-  color: var(--text-secondary);
 }
 
 .focus-header-centered {

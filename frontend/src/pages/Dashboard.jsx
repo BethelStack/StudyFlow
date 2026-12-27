@@ -90,7 +90,6 @@ function Dashboard() {
       <FocusTimer
         activeTasks={activeTasks}
         onExit={() => setFocusOpen(false)}
-        exitLabel="Back to Dashboard"
       />,
       document.body,
     );

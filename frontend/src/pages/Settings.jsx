@@ -45,7 +45,9 @@ function Settings() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPasswords, setShowPasswords] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
   const [savingPassword, setSavingPassword] = useState(false);
 
@@ -343,14 +345,6 @@ function Settings() {
                 <Lock size={16} color="var(--primary)" />
                 <span>Change password</span>
               </h2>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => setShowPasswords((prev) => !prev)}
-              >
-                {showPasswords ? <EyeOff size={14} /> : <Eye size={14} />}
-                <span>{showPasswords ? "Hide" : "Show"}</span>
-              </button>
             </div>
 
             <form className="password-form" onSubmit={handleChangePassword} noValidate>
@@ -365,18 +359,28 @@ function Settings() {
                 <label htmlFor="current-password" className="form-label">
                   Current password
                 </label>
-                <input
-                  id="current-password"
-                  type={showPasswords ? "text" : "password"}
-                  className="form-input"
-                  autoComplete="current-password"
-                  placeholder="Enter current password"
-                  value={currentPassword}
-                  onChange={(event) => {
-                    setCurrentPassword(event.target.value);
-                    if (passwordError) setPasswordError("");
-                  }}
-                />
+                <div className="password-input-wrap">
+                  <input
+                    id="current-password"
+                    type={showCurrentPassword ? "text" : "password"}
+                    className="form-input"
+                    autoComplete="current-password"
+                    placeholder="Enter current password"
+                    value={currentPassword}
+                    onChange={(event) => {
+                      setCurrentPassword(event.target.value);
+                      if (passwordError) setPasswordError("");
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowCurrentPassword((prev) => !prev)}
+                    aria-label={showCurrentPassword ? "Hide current password" : "Show current password"}
+                  >
+                    {showCurrentPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
 
               <div className="password-grid-2">
@@ -384,36 +388,56 @@ function Settings() {
                   <label htmlFor="new-password" className="form-label">
                     New password
                   </label>
-                  <input
-                    id="new-password"
-                    type={showPasswords ? "text" : "password"}
-                    className="form-input"
-                    autoComplete="new-password"
-                    placeholder="At least 8 characters"
-                    value={newPassword}
-                    onChange={(event) => {
-                      setNewPassword(event.target.value);
-                      if (passwordError) setPasswordError("");
-                    }}
-                  />
+                  <div className="password-input-wrap">
+                    <input
+                      id="new-password"
+                      type={showNewPassword ? "text" : "password"}
+                      className="form-input"
+                      autoComplete="new-password"
+                      placeholder="At least 8 characters"
+                      value={newPassword}
+                      onChange={(event) => {
+                        setNewPassword(event.target.value);
+                        if (passwordError) setPasswordError("");
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() => setShowNewPassword((prev) => !prev)}
+                      aria-label={showNewPassword ? "Hide new password" : "Show new password"}
+                    >
+                      {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="form-field">
                   <label htmlFor="confirm-new-password" className="form-label">
                     Confirm new password
                   </label>
-                  <input
-                    id="confirm-new-password"
-                    type={showPasswords ? "text" : "password"}
-                    className="form-input"
-                    autoComplete="new-password"
-                    placeholder="Repeat new password"
-                    value={confirmPassword}
-                    onChange={(event) => {
-                      setConfirmPassword(event.target.value);
-                      if (passwordError) setPasswordError("");
-                    }}
-                  />
+                  <div className="password-input-wrap">
+                    <input
+                      id="confirm-new-password"
+                      type={showConfirmPassword ? "text" : "password"}
+                      className="form-input"
+                      autoComplete="new-password"
+                      placeholder="Repeat new password"
+                      value={confirmPassword}
+                      onChange={(event) => {
+                        setConfirmPassword(event.target.value);
+                        if (passwordError) setPasswordError("");
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                    >
+                      {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                 </div>
               </div>
 
