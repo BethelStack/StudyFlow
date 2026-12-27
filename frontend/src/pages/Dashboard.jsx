@@ -1,5 +1,4 @@
-import { createPortal } from "react-dom";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -14,13 +13,11 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import {
-  fetchAllTasks,
   getErrorMessage,
   notificationsApi,
   tasksApi,
 } from "../services/api";
 import { formatFullDate, getGreeting } from "../utils/date";
-import FocusTimer from "../components/FocusTimer";
 import TaskModal from "../components/TaskModal";
 import "../styles/Dashboard.css";
 
@@ -46,23 +43,19 @@ function Dashboard() {
   const navigate = useNavigate();
 
   const [stats, setStats] = useState(null);
-  const [tasks, setTasks] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
-  const [focusOpen, setFocusOpen] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     try {
       setError("");
-      const [statsRes, allTasks, countRes] = await Promise.all([
+      const [statsRes, countRes] = await Promise.all([
         tasksApi.stats(),
-        fetchAllTasks({ sort: "deadline" }),
         notificationsApi.unreadCount(),
       ]);
       setStats(statsRes.data);
-      setTasks(allTasks);
       setUnreadCount(Number(countRes.data?.unreadCount || 0));
     } catch (err) {
       setError(getErrorMessage(err, "Could not load your StudyFlow hub."));
@@ -75,25 +68,10 @@ function Dashboard() {
     loadDashboard();
   }, [loadDashboard]);
 
-  const activeTasks = useMemo(
-    () => tasks.filter((task) => task.status !== "completed"),
-    [tasks],
-  );
-
   const handleSaved = () => {
     toast.success("Task created!");
     navigate("/tasks");
   };
-
-  if (focusOpen) {
-    return createPortal(
-      <FocusTimer
-        activeTasks={activeTasks}
-        onExit={() => setFocusOpen(false)}
-      />,
-      document.body,
-    );
-  }
 
   if (loading) {
     return (
@@ -142,14 +120,10 @@ function Dashboard() {
               <Plus size={16} />
               <span>Create task</span>
             </button>
-            <button
-              type="button"
-              className="btn btn-hero-ghost"
-              onClick={() => setFocusOpen(true)}
-            >
+            <Link to="/focus" className="btn btn-hero-ghost">
               <Play size={15} />
               <span>Start focus</span>
-            </button>
+            </Link>
           </div>
         </div>
 

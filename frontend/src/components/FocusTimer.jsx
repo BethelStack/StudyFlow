@@ -169,20 +169,20 @@ function FocusTimer({ activeTasks = [], onExit }) {
           <Sparkles size={12} />
           {sessionsToday} {sessionsToday === 1 ? "session" : "sessions"} today
         </span>
+
+        <button
+          type="button"
+          className="focus-close-btn"
+          onClick={onExit}
+          aria-label="Close Focus Studio"
+          title="Close Focus Studio (Esc)"
+        >
+          <X size={20} strokeWidth={2.2} />
+        </button>
       </div>
 
       <div className="focus-stage">
         <div className="card focus-card">
-          <button
-            type="button"
-            className="btn-icon focus-card-close"
-            onClick={onExit}
-            aria-label="Exit Focus Studio"
-            title="Exit Focus Studio (Esc)"
-          >
-            <X size={18} />
-          </button>
-
           <div className="focus-header-centered">
             <span className="focus-title-icon">
               <Timer size={18} />
