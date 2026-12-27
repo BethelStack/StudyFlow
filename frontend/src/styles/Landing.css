@@ -267,35 +267,6 @@
   line-height: 1.6;
 }
 
-/* Footer */
-.landing-footer {
-  border-top: 1px solid var(--border);
-  background-color: var(--surface);
-}
-
-.landing-footer-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.landing-footer-links {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.landing-footer-links a:hover {
-  color: var(--primary);
-}
-
 /* Responsive */
 @media (max-width: 960px) {
   .landing-nav-links {

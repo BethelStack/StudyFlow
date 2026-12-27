@@ -133,26 +133,6 @@ function Landing() {
           </article>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer className="landing-footer">
-        <div className="landing-footer-inner">
-          <Link to="/" className="landing-brand" style={{ fontSize: 16 }}>
-            <span
-              className="landing-brand-mark"
-              style={{ width: 28, height: 28, borderRadius: 8 }}
-            >
-              <BookOpen size={14} strokeWidth={2.2} />
-            </span>
-            <span>StudyFlow</span>
-          </Link>
-
-          <div className="landing-footer-links">
-            <Link to="/login">Log In</Link>
-            <Link to="/register">Sign Up</Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

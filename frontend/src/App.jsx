@@ -49,8 +49,15 @@ function App() {
           <Route index element={<Dashboard />} />
         </Route>
 
-        {/* Focus Studio (accessible signed out or signed in) */}
-        <Route path="/focus" element={<FocusStudio />} />
+        {/* Protected Focus Studio route */}
+        <Route
+          path="/focus"
+          element={
+            <ProtectedRoute>
+              <FocusStudio />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Public auth pages */}
         <Route
