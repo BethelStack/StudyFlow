@@ -201,15 +201,6 @@
   margin: 0 auto 44px;
 }
 
-.landing-eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--primary);
-  margin-bottom: 10px;
-}
-
 .landing-section-title {
   font-size: clamp(26px, 3.4vw, 36px);
   font-weight: 800;

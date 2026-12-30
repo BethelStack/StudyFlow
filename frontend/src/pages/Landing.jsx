@@ -79,7 +79,6 @@ function Landing() {
       {/* Features */}
       <section id="features" className="landing-section">
         <div className="landing-section-header">
-          <div className="landing-eyebrow">Built for students</div>
           <h2 className="landing-section-title">
             Everything you need to stay in flow
           </h2>
