@@ -6,6 +6,8 @@ import {
   CheckSquare,
   LayoutDashboard,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   X,
 } from "lucide-react";
@@ -13,7 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import { useNotifications } from "../context/NotificationsContext";
 import Avatar from "./Avatar";
 
-function Sidebar({ isOpen, onClose }) {
+function Sidebar({ isOpen, onClose, isCollapsed = false, onToggleCollapse }) {
   const { user, logout } = useAuth();
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
@@ -43,12 +45,31 @@ function Sidebar({ isOpen, onClose }) {
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside className={`sidebar ${isOpen ? "open" : ""}`}>
+      <aside
+        className={`sidebar ${isOpen ? "open" : ""} ${isCollapsed ? "collapsed" : ""}`}
+      >
         <div className="sidebar-brand">
-          <span className="sidebar-brand-mark">
-            <BookOpen size={18} strokeWidth={2.2} />
-          </span>
-          <span>StudyFlow</span>
+          <div className="sidebar-brand-group">
+            <span className="sidebar-brand-mark">
+              <BookOpen size={18} strokeWidth={2.2} />
+            </span>
+            <span className="sidebar-brand-text">StudyFlow</span>
+          </div>
+
+          <button
+            type="button"
+            className="btn-icon sidebar-collapse-btn"
+            onClick={onToggleCollapse}
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {isCollapsed ? (
+              <PanelLeftOpen size={17} />
+            ) : (
+              <PanelLeftClose size={17} />
+            )}
+          </button>
+
           <button
             type="button"
             className="btn-icon sidebar-close-btn"
@@ -69,12 +90,14 @@ function Sidebar({ isOpen, onClose }) {
                 to={item.to}
                 end={item.end}
                 onClick={onClose}
+                title={isCollapsed ? item.label : undefined}
+                aria-label={item.label}
                 className={({ isActive }) =>
                   `sidebar-link ${isActive ? "active" : ""}`
                 }
               >
-                <Icon size={18} />
-                <span>{item.label}</span>
+                <Icon size={18} className="sidebar-link-icon" />
+                <span className="sidebar-link-text">{item.label}</span>
                 {item.badge !== null && item.badge !== undefined && (
                   <span className="sidebar-badge tabular">
                     {item.badge > 99 ? "99+" : item.badge}
@@ -88,18 +111,23 @@ function Sidebar({ isOpen, onClose }) {
           <NavLink
             to="/settings"
             onClick={onClose}
+            title={isCollapsed ? "Settings" : undefined}
+            aria-label="Settings"
             className={({ isActive }) =>
               `sidebar-link ${isActive ? "active" : ""}`
             }
           >
-            <Settings size={18} />
-            <span>Settings</span>
+            <Settings size={18} className="sidebar-link-icon" />
+            <span className="sidebar-link-text">Settings</span>
           </NavLink>
         </nav>
 
         <div className="sidebar-footer">
           {user && (
-            <div className="sidebar-user">
+            <div
+              className="sidebar-user"
+              title={isCollapsed ? `${user.name} (${user.email})` : undefined}
+            >
               <Avatar user={user} />
               <div className="sidebar-user-meta">
                 <div className="sidebar-user-name">{user.name}</div>
@@ -111,9 +139,11 @@ function Sidebar({ isOpen, onClose }) {
             type="button"
             className="sidebar-link sidebar-logout"
             onClick={handleLogout}
+            title={isCollapsed ? "Sign out" : undefined}
+            aria-label="Sign out"
           >
-            <LogOut size={18} />
-            <span>Sign out</span>
+            <LogOut size={18} className="sidebar-link-icon" />
+            <span className="sidebar-link-text">Sign out</span>
           </button>
         </div>
       </aside>
