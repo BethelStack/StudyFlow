@@ -131,7 +131,7 @@ function startReminderScheduler() {
 
   checkReminders();
 
-  setInterval(checkReminders, 30000);
+  return setInterval(checkReminders, 30000);
 }
 
 module.exports = startReminderScheduler;

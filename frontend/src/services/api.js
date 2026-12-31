@@ -75,6 +75,12 @@ export const authApi = {
   me: () => api.get("/auth/me"),
   updateProfile: (payload) => api.patch("/auth/profile", payload),
   changePassword: (payload) => api.patch("/auth/password", payload),
+  deleteAccount: (password) => api.delete("/auth/me", { data: { password } }),
+};
+
+export const focusApi = {
+  summary: () => api.get("/focus/sessions/summary"),
+  record: (payload) => api.post("/focus/sessions", payload),
 };
 
 export const tasksApi = {

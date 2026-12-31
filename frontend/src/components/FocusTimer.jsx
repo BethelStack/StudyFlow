@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, Sparkles, Timer, X } from "lucide-react";
 import { useToast } from "../context/ToastContext";
+import { focusApi } from "../services/api";
 import { getTodayKey } from "../utils/date";
 
 const MODES = [
@@ -68,6 +69,29 @@ function FocusTimer({ activeTasks = [], onExit }) {
   const [sessionsToday, setSessionsToday] = useState(readTodaySessions);
 
   const timerRef = useRef(null);
+  const selectedTaskIdRef = useRef(selectedTaskId);
+
+  useEffect(() => {
+    selectedTaskIdRef.current = selectedTaskId;
+  }, [selectedTaskId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    focusApi
+      .summary()
+      .then(({ data }) => {
+        if (!cancelled && typeof data?.todayCount === "number") {
+          setSessionsToday(data.todayCount);
+          saveTodaySessions(data.todayCount);
+        }
+      })
+      .catch(() => {
+        // Fallback silently to localStorage count
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const handleEsc = (event) => {
@@ -110,6 +134,15 @@ function FocusTimer({ activeTasks = [], onExit }) {
               saveTodaySessions(next);
               return next;
             });
+            focusApi
+              .record({
+                task_id: selectedTaskIdRef.current ? Number(selectedTaskIdRef.current) : null,
+                mode: "focus",
+                duration_minutes: mode.minutes,
+              })
+              .catch(() => {
+                // Local count already updated
+              });
             toast.success("Focus session complete! Take a short breather.");
           } else {
             toast.info("Break is over — ready to jump back into StudyFlow?");
@@ -126,7 +159,7 @@ function FocusTimer({ activeTasks = [], onExit }) {
         timerRef.current = null;
       }
     };
-  }, [running, modeKey, toast]);
+  }, [running, modeKey, mode.minutes, toast]);
 
   const switchMode = (nextKey) => {
     const nextMode = MODES.find((item) => item.key === nextKey) || MODES[0];

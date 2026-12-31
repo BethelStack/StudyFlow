@@ -171,13 +171,14 @@ router.post("/login", authLimiter, (req, res) => {
         });
       }
 
+      const expiresIn = process.env.JWT_EXPIRES_IN || "7d";
       const token = jwt.sign(
         {
           id: user.id,
           email: user.email,
         },
         process.env.JWT_SECRET,
-        { expiresIn: "1h" },
+        { expiresIn },
       );
 
       return res.status(200).json({
@@ -397,6 +398,105 @@ router.patch("/password", authLimiter, authenticateToken, (req, res) => {
       });
     });
   });
+});
+
+// DELETE ACCOUNT (REQUIRES CURRENT PASSWORD)
+router.delete("/me", authLimiter, authenticateToken, (req, res) => {
+  const { password } = req.body || {};
+
+  if (typeof password !== "string" || !password) {
+    return res.status(400).json({
+      message: "Please enter your password to delete your account.",
+    });
+  }
+
+  pool.query(
+    "SELECT password FROM users WHERE id = ?",
+    [req.user.id],
+    (findError, results) => {
+      if (findError) {
+        console.error(findError);
+        return res.status(500).json({ message: "Database error." });
+      }
+
+      if (results.length === 0) {
+        return res.status(404).json({ message: "User not found." });
+      }
+
+      bcrypt.compare(password, results[0].password, (compareError, isMatch) => {
+        if (compareError) {
+          console.error(compareError);
+          return res.status(500).json({ message: "Could not verify password." });
+        }
+
+        if (!isMatch) {
+          return res.status(401).json({ message: "Incorrect password." });
+        }
+
+        pool.getConnection((connError, connection) => {
+          if (connError) {
+            console.error(connError);
+            return res.status(500).json({ message: "Database error." });
+          }
+
+          connection.beginTransaction((txError) => {
+            if (txError) {
+              connection.release();
+              console.error(txError);
+              return res.status(500).json({ message: "Database error." });
+            }
+
+            const rollback = (err) =>
+              connection.rollback(() => {
+                connection.release();
+                console.error(err);
+                res.status(500).json({ message: "Could not delete account." });
+              });
+
+            connection.query(
+              "DELETE FROM focus_sessions WHERE user_id = ?",
+              [req.user.id],
+              (err1) => {
+                if (err1) return rollback(err1);
+
+                connection.query(
+                  "DELETE FROM notifications WHERE user_id = ?",
+                  [req.user.id],
+                  (err2) => {
+                    if (err2) return rollback(err2);
+
+                    connection.query(
+                      "DELETE FROM tasks WHERE user_id = ?",
+                      [req.user.id],
+                      (err3) => {
+                        if (err3) return rollback(err3);
+
+                        connection.query(
+                          "DELETE FROM users WHERE id = ?",
+                          [req.user.id],
+                          (err4) => {
+                            if (err4) return rollback(err4);
+
+                            connection.commit((commitError) => {
+                              if (commitError) return rollback(commitError);
+                              connection.release();
+                              return res.status(200).json({
+                                message: "Account deleted successfully.",
+                              });
+                            });
+                          },
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            );
+          });
+        });
+      });
+    },
+  );
 });
 
 module.exports = router;

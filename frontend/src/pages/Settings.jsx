@@ -51,6 +51,13 @@ function Settings() {
   const [passwordError, setPasswordError] = useState("");
   const [savingPassword, setSavingPassword] = useState(false);
 
+  // Delete account state
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [showDeletePassword, setShowDeletePassword] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
   useEffect(() => {
     refreshUser();
     tasksApi
@@ -182,6 +189,28 @@ function Settings() {
   const handleLogout = () => {
     logout();
     navigate("/", { replace: true });
+  };
+
+  const handleDeleteAccount = async (event) => {
+    event.preventDefault();
+    setDeleteError("");
+
+    if (!deletePassword) {
+      setDeleteError("Please enter your password to confirm deletion.");
+      return;
+    }
+
+    try {
+      setDeletingAccount(true);
+      await authApi.deleteAccount(deletePassword);
+      logout();
+      toast.success("Your account has been deleted.");
+      navigate("/", { replace: true });
+    } catch (err) {
+      setDeleteError(getErrorMessage(err, "Could not delete your account."));
+    } finally {
+      setDeletingAccount(false);
+    }
   };
 
   return (
@@ -451,6 +480,92 @@ function Settings() {
                 </button>
               </div>
             </form>
+          </section>
+
+          <section className="card settings-card danger-card">
+            <div className="panel-header" style={{ marginBottom: 8 }}>
+              <h2 className="panel-title danger-title">Delete account</h2>
+            </div>
+            <p className="danger-description">
+              Permanently delete your StudyFlow account along with all tasks,
+              notifications, and focus sessions. This action cannot be undone.
+            </p>
+
+            {!confirmDeleteOpen ? (
+              <div className="settings-actions" style={{ marginTop: 14, paddingTop: 14 }}>
+                <button
+                  type="button"
+                  className="btn btn-danger-soft"
+                  onClick={() => {
+                    setConfirmDeleteOpen(true);
+                    setDeleteError("");
+                    setDeletePassword("");
+                  }}
+                >
+                  <Trash2 size={15} />
+                  <span>Delete account</span>
+                </button>
+              </div>
+            ) : (
+              <form className="password-form" style={{ marginTop: 14 }} onSubmit={handleDeleteAccount} noValidate>
+                {deleteError && (
+                  <div className="alert alert-error" role="alert">
+                    <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                    <span>{deleteError}</span>
+                  </div>
+                )}
+
+                <div className="form-field">
+                  <label htmlFor="delete-account-password" className="form-label">
+                    Confirm your password
+                  </label>
+                  <div className="password-input-wrap">
+                    <input
+                      id="delete-account-password"
+                      type={showDeletePassword ? "text" : "password"}
+                      className="form-input"
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      value={deletePassword}
+                      onChange={(event) => {
+                        setDeletePassword(event.target.value);
+                        if (deleteError) setDeleteError("");
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() => setShowDeletePassword((prev) => !prev)}
+                      aria-label={showDeletePassword ? "Hide password" : "Show password"}
+                    >
+                      {showDeletePassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="settings-actions" style={{ marginTop: 4, paddingTop: 14, gap: 10 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={deletingAccount}
+                    onClick={() => {
+                      setConfirmDeleteOpen(false);
+                      setDeletePassword("");
+                      setDeleteError("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-danger"
+                    disabled={deletingAccount}
+                  >
+                    {deletingAccount ? "Deleting..." : "Permanently delete"}
+                  </button>
+                </div>
+              </form>
+            )}
           </section>
         </div>
 

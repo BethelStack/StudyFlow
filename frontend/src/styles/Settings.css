@@ -184,6 +184,20 @@
   justify-content: flex-end;
 }
 
+.danger-card {
+  border-color: var(--danger-border);
+}
+
+.danger-title {
+  color: var(--danger);
+}
+
+.danger-description {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
 .not-found-page {
   min-height: 100vh;
   background-color: var(--bg);

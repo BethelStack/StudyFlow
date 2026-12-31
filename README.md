@@ -30,7 +30,8 @@ StudyFlow/
 │   └── vite.config.js
 └── backend/                   # Express 5 + MySQL API server
     ├── middleware/            # JWT auth, rate limiter, task validator, error handler
-    ├── routes/                # auth, tasks, and notifications routes
+    ├── routes/                # auth, tasks, notifications, and focus routes
+    ├── tests/                 # Automated Node unit tests (`npm test`)
     ├── .env.example
     ├── db.js                  # MySQL connection pool (UTC)
     ├── initDatabase.js        # Automatic table and column setup
@@ -42,9 +43,9 @@ StudyFlow/
 ## Features
 
 - **Landing Page** — Clean full-bleed hero introducing StudyFlow to first-time visitors.
-- **Authentication & Account Security** — Register, sign in with JWT, persistent session check (`/auth/me`), optional profile picture upload/removal, inline display name editing, change password (`PATCH /auth/password`), and auth rate limiting.
+- **Authentication & Account Security** — Register, sign in with JWT (configurable `JWT_EXPIRES_IN`, default `7d`), persistent session check (`/auth/me`), optional profile picture upload/removal, inline display name editing, change password (`PATCH /auth/password`), transactional account deletion (`DELETE /auth/me`), and auth rate limiting.
 - **Dashboard Hub** — Greeting banner with daily quote, live circular completion ring, quick-launch cards (**My Tasks**, **Study Calendar**, **Notifications**), and quick task creation.
-- **Fullscreen Focus Studio** — Distraction-free Pomodoro timer (`25m / 5m / 15m`), optional task pairing, daily session counter, and gentle Web Audio chime.
+- **Fullscreen Focus Studio** — Distraction-free Pomodoro timer (`25m / 5m / 15m`), optional task pairing, database-synced session tracking (`/focus/sessions`), and gentle Web Audio chime.
 - **Task Management** — Create, edit, delete, search, filter (status, priority, category), sort by deadline, paginate, dynamic non-zero stat cards, recurring auto-scheduling (`daily`, `weekly`, `monthly`), and optional in-app reminders.
 - **Study Calendar** — Monthly deadline view with day agenda panel and unscheduled tasks list.
 - **Notifications** — Live unread badge, All/Unread tabs, mark single/all as read, delete, and jump directly to the related task.
@@ -100,4 +101,5 @@ npm run preview   # Preview production build
 ```bash
 npm run dev       # Start server with nodemon
 npm start         # Start server with node
+npm test          # Run automated unit tests
 ```

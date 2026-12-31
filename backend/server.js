@@ -4,11 +4,16 @@ require("dotenv").config();
 
 const initializeDatabase = require("./initDatabase");
 const startReminderScheduler = require("./reminderScheduler");
+const pool = require("./db");
 const app = express();
+
+// Trust first reverse proxy (Render, Railway, etc.) so rate limiting sees real client IPs
+app.set("trust proxy", 1);
 
 const taskRoutes = require("./routes/tasks");
 const authRoutes = require("./routes/auth");
 const notificationRoutes = require("./routes/notifications");
+const focusRoutes = require("./routes/focus");
 const errorHandler = require("./middleware/errorHandler");
 
 app.disable("x-powered-by");
@@ -56,6 +61,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use("/tasks", taskRoutes);
 app.use("/auth", authRoutes);
 app.use("/notifications", notificationRoutes);
+app.use("/focus", focusRoutes);
 
 // Home route
 app.get("/", (req, res) => {
@@ -81,11 +87,23 @@ const PORT = process.env.PORT || 3000;
 
 initializeDatabase()
   .then(() => {
-    startReminderScheduler();
+    const schedulerInterval = startReminderScheduler();
 
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`StudyFlow server running on port ${PORT}`);
     });
+
+    const shutdown = (signal) => {
+      console.log(`${signal} received — shutting down gracefully.`);
+      if (schedulerInterval) clearInterval(schedulerInterval);
+      server.close(() => {
+        pool.end(() => process.exit(0));
+      });
+      setTimeout(() => process.exit(1), 5000).unref();
+    };
+
+    process.on("SIGTERM", () => shutdown("SIGTERM"));
+    process.on("SIGINT", () => shutdown("SIGINT"));
   })
   .catch((error) => {
     console.error("Failed to start server:", error);
